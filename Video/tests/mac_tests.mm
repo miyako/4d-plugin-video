@@ -1,6 +1,7 @@
 // Native checks on the generated fixtures. Each frame carries its number as a 12-bit bar code in the bottom quarter.
 #include <mach/mach.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 
 #include <random>
 
@@ -11,6 +12,7 @@
 
 using namespace vid;
 
+static bool virtualMac() { int v = 0; size_t n = sizeof v; return sysctlbyname("kern.hv_vmm_present", &v, &n, nullptr, 0) == 0 && v; }
 static std::string fixture(const char* n) { return std::string(FIXTURES "/") + n; }
 static Env env() {
     static Env e{createMacBackend(), std::make_shared<WorkPool>(), [] { return std::chrono::duration<double>(SteadyClock::now().time_since_epoch()).count(); }};
@@ -164,7 +166,7 @@ TEST(frame_orientation_and_color) {
         int32_t e = h.error;
         Image x;
         if (!e) x = h.at(0.4, 0, 0, &e);
-        if (e) { ErrorInfo d; std::vector<uint8_t> art; h.s->frame(0.4, 0, 0, x, art, &d); std::printf("  %s: %s\n", n, toJson(toObject(d)).c_str()); CHECK(std::string(n) == "av1.mp4"); continue; }  // AV1 needs hardware
+        if (e) { ErrorInfo d; std::vector<uint8_t> art; h.s->frame(0.4, 0, 0, x, art, &d); std::printf("  %s: %s\n", n, toJson(toObject(d)).c_str()); CHECK(std::string(n) == "av1.mp4" || (virtualMac() && std::string(n) == "mjpeg.avi")); continue; }  // need decoders that not every Mac, or no virtual Mac, has
         int lo = 255, hi = 0;
         for (int b = 0; b < 12; ++b) { int v = x.pixels[size_t(x.height * 7 / 8) * x.stride + size_t((b + 0.5) * x.width / 12) * 4 + 1]; lo = std::min(lo, v); hi = std::max(hi, v); }
         std::printf("  %s: black %d white %d\n", n, lo, hi);
