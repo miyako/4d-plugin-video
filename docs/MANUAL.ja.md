@@ -164,7 +164,7 @@ cmake -S Video -B Video/build -G "Visual Studio 17 2022" -A x64 -T ClangCL; cmak
 ctest --test-dir Video/build -C Release --output-on-failure
 ```
 
-バンドルは `Video/Video-test/Plugins` に作成されます。コマンドの変更は `commands.json` だけで行い、`python3 tools/gen_bindings.py` を実行してください。
+プラグインは `Video/Video-test/Plugins` に作成されます。macOS では `Video.bundle`、Windows では `Video` フォルダーです。コマンドの変更は `commands.json` だけで行い、`python3 tools/gen_bindings.py` を実行してください。
 リリースには正規のパイプラインを使います: [plugin-pipeline.md](plugin-pipeline.md)。
 
 検証記録 (英語): [ホスト](GATE0-HOSTING.md)、[フォーマット](FORMAT-MATRIX.md)、[イベント](GATE2-EVENTS.md)、[キャプチャー](GATE3-CAPTURE.md)、[第三者](THIRD-PARTY.md)

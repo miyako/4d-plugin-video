@@ -117,11 +117,12 @@ if(APPLE)
   target_link_libraries(Video PRIVATE videonative "-Wl,-dead_strip" "-Wl,-exported_symbol,_FourDPackex")
 elseif(WIN32)
   add_library(Video SHARED ${PLUGIN_SOURCES} src/4d/HostWin.cpp)
-  set(PLUGIN_BIN "${PLUGIN_OUT}/Video.bundle/Contents/Windows64")
+  # The pipeline (scripts/package.py) takes the Windows build from this folder and puts both platforms into one Video.bundle.
+  set(PLUGIN_BIN "${PLUGIN_OUT}/Video/Contents/Windows64")
   set_target_properties(Video PROPERTIES SUFFIX ".4DX" LINK_FLAGS "/DEF:\"${SDK_DIR}/4DPluginAPI.def\" /OPT:REF /OPT:ICF"
     RUNTIME_OUTPUT_DIRECTORY "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PLUGIN_BIN}")
-  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video.bundle/Contents/Resources"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video.bundle/Contents/Resources")
+  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video/Contents/Resources"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video/Contents/Resources")
   target_link_libraries(Video PRIVATE videonative)
 else()
   message(FATAL_ERROR "Only macOS and Windows plug-ins are supported")
