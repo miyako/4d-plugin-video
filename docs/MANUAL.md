@@ -164,7 +164,7 @@ cmake -S Video -B Video/build -G "Visual Studio 17 2022" -A x64 -T ClangCL; cmak
 ctest --test-dir Video/build -C Release --output-on-failure
 ```
 
-The bundle goes to `Video/Video-test/Plugins`. Change commands only in `commands.json`, then run `python3 tools/gen_bindings.py`.
+The plug-in goes to `Video/Video-test/Plugins`, as `Video.bundle` on macOS and as the folder `Video` on Windows. Change commands only in `commands.json`, then run `python3 tools/gen_bindings.py`.
 Releases use the canonical pipeline: see [plugin-pipeline.md](plugin-pipeline.md).
 
 Evidence: [hosting](GATE0-HOSTING.md), [formats](FORMAT-MATRIX.md), [events](GATE2-EVENTS.md), [capture](GATE3-CAPTURE.md), [third parties](THIRD-PARTY.md).
