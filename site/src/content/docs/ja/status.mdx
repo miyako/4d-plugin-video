@@ -1,0 +1,24 @@
+---
+title: 現状
+description: テスト済みの項目、未確認の項目、入手方法。
+---
+
+import Status from '../../../components/Status.astro';
+import { href } from '../../../components/url';
+import data from '../../../generated/site.json';
+
+{data.status.short.ja}
+
+<Status lang="ja" />
+
+## 未確認の項目
+
+<ul>{data.status.untested.ja.map((x) => <li>{x}</li>)}</ul>
+
+## 入手方法
+
+{data.status.release ? <p><a href={data.status.release.url}>Video {data.status.release.version}</a></p> : <p>ダウンロードできるものはまだありません。<a href={href('docs/guide/build/', 'ja')}>ソースからビルドできます</a>。</p>}
+
+{data.brochure.ja && <p><a href={href(`downloads/${data.brochure.ja.file}`)}>パンフレット</a>では、同じ内容を印刷向けの 8 ページにまとめています。</p>}
+
+最終確認日: {data.status.updated}

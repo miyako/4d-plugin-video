@@ -1,0 +1,1 @@
+- The compiler warns (533.4) when an optional argument of a plug-in command is left out. The call is correct; pass 0 if you want no warning.

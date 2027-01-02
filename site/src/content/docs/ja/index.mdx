@@ -1,0 +1,108 @@
+---
+title: 4D のフォームで動画を再生
+description: フォームエリアで動画と音声を再生し、フォームなしでもフレーム、タグ、トラックを読み取る 4D プラグイン。
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: 4D のフォームで動画を再生
+---
+
+import Shot from '../../../components/Shot.astro';
+import Status from '../../../components/Status.astro';
+import { href } from '../../../components/url';
+
+<section class="band full"><div class="inner">
+<div class="two">
+<h2>いつものフォーム、いつものコントロール</h2>
+<div>
+<p class="lead">エリアに表示されるのは動画だけです。スライダー、ボタン、メニューは通常の 4D オブジェクトなので、プレーヤーはアプリケーションのほかの部分と同じ見た目と操作になります。</p>
+<p class="lead">1 つのフォームに複数のエリアを置くこともできます。再生、音声、設定はエリアごとに独立しています。</p>
+<p class="lead"><a href={href('features/playback/', 'ja')}>再生について詳しく</a></p>
+</div>
+</div>
+<Shot name="wall" lang="ja" alt="1 つのフォームで再生中の 4 つのエリア" caption="4D 21 R5 で同時に再生中の 4 つのクリップ。" sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<div class="two center">
+<div>
+<h2>正確なフレームを 4D のピクチャーで</h2>
+<p class="lead">時間を指定すると、その時間に表示されるフレームを、正しい向きと比率で返します。可変フレームレートのファイルでも同じです。</p>
+<p class="lead">ウインドウは不要です。ワーカーでフォルダー内のファイルを順に開き、フレーム、タイトル、長さをライブラリに登録する間も、ユーザーは作業を続けられます。</p>
+<p class="lead"><a href={href('features/frames/', 'ja')}>フレームとタグについて詳しく</a></p>
+</div>
+<div>
+
+```4d
+$a:=VID New offscreen area
+$error:=VID SET SOURCE($a; $path)
+If ($error=0)
+	$tags:=VID Get tags($a)
+	$poster:=VID Get picture($a; 1.5; 320; 180)
+End if 
+$error:=VID DELETE OFFSCREEN AREA($a)
+```
+
+</div>
+</div>
+<Shot name="library" lang="ja" alt="フレーム、タイトル、長さ、画面サイズ、コーデックを並べたメディアの一覧" caption="ウインドウを使わずに 6 つのファイルを 1 度ずつ開いた結果。リストボックスの内容はコマンドが返した値です。" sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band full"><div class="inner">
+<div class="two center">
+<div>
+
+```4d
+// プロジェクトメソッド VideoEvent
+#DECLARE($area : Integer; $event : Text; $info : Object)
+Case of 
+	: ($event="ready")
+		Form.duration:=$info.duration
+	: ($event="time")
+		Form.position:=$info.time
+	: ($event="error")
+		Form.status:=$info.message
+End case 
+```
+
+</div>
+<div>
+<h2>何が起きたかを知らせる</h2>
+<p class="lead">プロジェクトメソッドを指定すると、準備完了、再生、一時停止、時間の経過、失敗のたびに呼び出されます。メソッドはフォームのプロセスで実行され、フォームのオブジェクトを使えます。</p>
+<p class="lead"><a href={href('features/code/', 'ja')}>イベントについて詳しく</a></p>
+</div>
+</div>
+<Shot name="events" lang="ja" alt="入江のクリップと、そのイベントの一覧" caption="再生し、一時停止してから 3 秒の位置に移動したクリップのイベント。" sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<h2>スペースに合わせて表示</h2>
+<p class="lead">全体表示、塗りつぶし、引き伸ばし、実寸から選べます。いつでも変更でき、再生を中断せずに全画面表示にもできます。</p>
+<Shot name="modes" lang="ja" alt="同じフレームを表示した 4 つのエリア。全体表示、塗りつぶし、引き伸ばし、実寸" sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band full"><div class="inner two">
+<div>
+<h2>コーデックの追加は不要</h2>
+<p class="lead">macOS では AVFoundation、Windows では Media Foundation を使い、独自のコーデックは含みません。コンピューターが再生できるものは、フォームでも再生できます。macOS の MKV のように再生できないものには、明確なエラーを返します。</p>
+<p class="lead"><a href={href('docs/reference/formats/', 'ja')}>フォーマットを見る</a></p>
+</div>
+<div>
+<h2>現状</h2>
+<p class="lead">このプラグインはまだリリースしていません。これまでにテストした内容は次のとおりです。</p>
+<Status lang="ja" />
+<p class="lead"><a href={href('status/', 'ja')}>詳しい現状</a></p>
+</div>
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<h2>はじめに</h2>
+<ul class="links">
+  <li><a href={href('docs/guide/form/', 'ja')}><strong>フォームで再生する</strong>空のフォームから動くプレーヤーまで</a></li>
+  <li><a href={href('docs/guide/offscreen/', 'ja')}><strong>フォームなしで読み取る</strong>フレーム、タグ、ライブラリ</a></li>
+  <li><a href={href('docs/commands/', 'ja')}><strong>50 個のコマンド</strong>引数と例をすべてに掲載</a></li>
+  <li><a href={href('docs/guide/troubleshooting/', 'ja')}><strong>失敗した時</strong>コード、原因、よくある質問</a></li>
+</ul>
+</div></section>

@@ -1,0 +1,33 @@
+---
+// Title of the home page, in the page's language: the artwork, one sentence, and the sample player below it.
+import { Image } from 'astro:assets';
+import Default from '@astrojs/starlight/components/Hero.astro';
+import art from '../assets/hero.jpg';
+import Shot from './Shot.astro';
+import data from '../generated/site.json';
+import { href, type Lang } from './url';
+const missing = Astro.url.pathname.includes('404'); // the 404 page keeps Starlight's own title
+const lang = (Astro.url.pathname.includes('/ja/') ? 'ja' : 'en') as Lang;
+const release = data.status.release as null | { version: string; url: string };
+const t = {
+  en: { h1: 'Video inside your 4D forms', p: 'A plug-in area that plays video and audio, and commands that take exact frames, tags and tracks from a file without opening a window.', docs: 'Read the documentation', pdf: 'Brochure (PDF)', get: 'Download', more: 'See what is tested', alt: 'The sample player in 4D: a landscape clip with a slider, transport buttons, tags and chapters' },
+  ja: { h1: '4D のフォームで動画を再生', p: '動画と音声を再生するプラグインエリアと、ウインドウを開かずにファイルから正確なフレーム、タグ、トラックを取り出すコマンドです。', docs: 'ドキュメントを読む', pdf: 'パンフレット (PDF)', get: 'ダウンロード', more: 'テスト済みの環境を見る', alt: '4D のサンプルプレーヤー。風景のクリップ、スライダー、操作ボタン、タグ、チャプター' },
+}[lang];
+const pdf = (data.brochure as Record<string, { file: string } | undefined>)[lang];
+---
+{missing ? <Default /> : <section class="hero-v full" aria-labelledby="_top">
+  <div class="art"><Image src={art} alt="" widths={[960, 1600, 2560]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+  <div class="inner">
+    <div class="copy">
+      <h1 id="_top" data-page-title>{t.h1}</h1>
+      <p>{t.p}</p>
+      <div class="actions">
+        {release && <a class="btn primary" href={release.url}>{t.get} {release.version}</a>}
+        <a class={`btn ${release ? '' : 'primary'}`} href={href('docs/', lang)}>{t.docs}</a>
+        {pdf && <a class="btn" href={href(`downloads/${pdf.file}`)}>{t.pdf}</a>}
+      </div>
+      <p class="now">{data.status.short[lang]} <a href={href('status/', lang)}>{t.more}</a></p>
+    </div>
+    <Shot name="player" dark="player-dark" lang={lang} alt={t.alt} eager sizes="(min-width: 72rem) 50rem, 92vw" />
+  </div>
+</section>}

@@ -1,0 +1,9 @@
+---
+// The header's links: the documentation and the status, then Starlight's icons.
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { href, type Lang } from './url';
+const lang = (Astro.url.pathname.includes('/ja/') ? 'ja' : 'en') as Lang;
+const t = { en: ['Documentation', 'Commands', 'Status'], ja: ['ドキュメント', 'コマンド', '現状'] }[lang];
+---
+<nav class="top-links" aria-label={lang === 'ja' ? 'メイン' : 'Main'}>{['docs/', 'docs/commands/', 'status/'].map((p, i) => <a href={href(p, lang)}>{t[i]}</a>)}</nav>
+<Default />

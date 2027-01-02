@@ -1,0 +1,24 @@
+---
+title: ドキュメント
+description: Video プラグインのガイド、コマンド、リファレンス。
+---
+
+import { href } from '../../../../components/url';
+import data from '../../../../generated/site.json';
+
+{data.status.short.ja} <a href={href('status/', 'ja')}>現状</a>
+
+## ガイド
+
+<ul>{data.guide.map((g) => <li><a href={href(`docs/guide/${g.slug}/`, 'ja')}>{g.ja}</a></li>)}</ul>
+
+## コマンド
+
+<ul><li><a href={href('docs/commands/', 'ja')}>すべてのコマンドの一覧</a></li>{data.themes.map((t) => <li><a href={href(`docs/commands/${t.slug}/`, 'ja')}>{t.ja}</a></li>)}</ul>
+
+## リファレンス
+
+- [定数](./reference/constants/)
+- [エラーコード](./reference/errors/)
+- [結果のオブジェクト](./reference/objects/)
+- [フォーマット](./reference/formats/)

@@ -1,0 +1,24 @@
+---
+title: Status
+description: What was tested, what was not, and how to get the plug-in.
+---
+
+import Status from '../../components/Status.astro';
+import { href } from '../../components/url';
+import data from '../../generated/site.json';
+
+{data.status.short.en}
+
+<Status lang="en" />
+
+## Not tested
+
+<ul>{data.status.untested.en.map((x) => <li>{x}</li>)}</ul>
+
+## Get it
+
+{data.status.release ? <p><a href={data.status.release.url}>Video {data.status.release.version}</a></p> : <p>There is nothing to download yet. You can <a href={href('docs/guide/build/', 'en')}>build the plug-in from source</a>.</p>}
+
+{data.brochure.en && <p>The <a href={href(`downloads/${data.brochure.en.file}`)}>brochure</a> tells the same story on eight printable pages.</p>}
+
+This page was last checked on {data.status.updated}.

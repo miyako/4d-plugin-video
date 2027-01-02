@@ -1,0 +1,49 @@
+---
+title: イベントとコード
+description: 1 つのイベントメソッド、対処のわかるエラーコード、必要ならクラスも。
+---
+
+import Shot from '../../../../components/Shot.astro';
+
+## 2 つのメソッドでプレーヤーができる
+
+```4d
+// フォームメソッド、On Load
+Form.video:=OBJECT Get value("video")
+$error:=VID SET EVENT METHOD(Form.video; "VideoEvent"; 0.25)
+$error:=VID SET SOURCE(Form.video; $path; New object("autoplay"; True))
+```
+
+```4d
+// プロジェクトメソッド VideoEvent
+#DECLARE($area : Integer; $event : Text; $info : Object)
+Case of 
+	: ($event="ready")
+		Form.duration:=$info.duration
+	: ($event="time")
+		Form.position:=$info.time
+	: ($event="error")
+		Form.status:=$info.message
+End case 
+```
+
+<Shot name="events" lang="ja" alt="入江のクリップと、そのイベントの一覧" caption="クリップを再生し、一時停止し、3 秒の位置に移動した時にメソッドが受け取ったイベント。" />
+
+イベントはコードの実行が終わるまで待つため、メソッドの中で移動、別のファイルの読み込み、フォームを閉じることもできます。
+
+## 対処のわかるエラー
+
+操作を行うコマンドは、すべてコードを返します。`VID Get last error` で、メッセージ、実行していた処理、システムのメッセージを取得できます。
+
+## クラスも使える
+
+```4d
+$v:=cs.Video.VideoPlayer.new(OBJECT Get value("video"))
+$error:=$v.load($path)
+$error:=$v.play()
+$picture:=$v.capture()
+```
+
+リポジトリに含まれるコンポーネントは、1 つのエリアまたはオフスクリーンセッションを扱います。
+
+次へ: [すべてのコマンド](../../docs/commands/)

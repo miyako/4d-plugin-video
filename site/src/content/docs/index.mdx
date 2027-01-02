@@ -1,0 +1,108 @@
+---
+title: Video inside your 4D forms
+description: A 4D plug-in that plays video and audio in a form area, and reads frames, tags and tracks without one.
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: Video inside your 4D forms
+---
+
+import Shot from '../../components/Shot.astro';
+import Status from '../../components/Status.astro';
+import { href } from '../../components/url';
+
+<section class="band full"><div class="inner">
+<div class="two">
+<h2>Your form, your controls</h2>
+<div>
+<p class="lead">The area shows the picture and nothing else. Sliders, buttons and menus stay ordinary 4D objects, so the player looks and behaves like the rest of your application.</p>
+<p class="lead">Put several areas on a form if you like. Each one plays on its own, with its own sound and settings.</p>
+<p class="lead"><a href={href('features/playback/', 'en')}>More about playback</a></p>
+</div>
+</div>
+<Shot name="wall" lang="en" alt="Four areas playing in one form" caption="Four clips playing at the same time in 4D 21 R5." sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<div class="two center">
+<div>
+<h2>The exact frame, as a 4D picture</h2>
+<p class="lead">Ask for a time and get the frame that is shown at that time, upright and in the right proportions. Files with a variable frame rate are no exception.</p>
+<p class="lead">No window is needed. A worker can go through a folder and fill a library with frames, titles and lengths while your users keep working.</p>
+<p class="lead"><a href={href('features/frames/', 'en')}>More about frames and tags</a></p>
+</div>
+<div>
+
+```4d
+$a:=VID New offscreen area
+$error:=VID SET SOURCE($a; $path)
+If ($error=0)
+	$tags:=VID Get tags($a)
+	$poster:=VID Get picture($a; 1.5; 320; 180)
+End if 
+$error:=VID DELETE OFFSCREEN AREA($a)
+```
+
+</div>
+</div>
+<Shot name="library" lang="en" alt="A list of media files with a frame, title, length, size and codecs" caption="Six files, each opened once without a window. The list box holds what the commands returned." sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band full"><div class="inner">
+<div class="two center">
+<div>
+
+```4d
+// Project method VideoEvent
+#DECLARE($area : Integer; $event : Text; $info : Object)
+Case of 
+	: ($event="ready")
+		Form.duration:=$info.duration
+	: ($event="time")
+		Form.position:=$info.time
+	: ($event="error")
+		Form.status:=$info.message
+End case 
+```
+
+</div>
+<div>
+<h2>It tells you what happens</h2>
+<p class="lead">Name a project method, and the plug-in calls it when the media is ready, plays, pauses, reaches a time or fails. The method runs in the process of your form and can use its objects.</p>
+<p class="lead"><a href={href('features/code/', 'en')}>More about events</a></p>
+</div>
+</div>
+<Shot name="events" lang="en" alt="A harbour clip beside the list of its events" caption="The events of a clip that plays, is paused and then moves to 3 s." sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<h2>Fits the space you give it</h2>
+<p class="lead">Show the whole picture, fill the area, stretch it, or show it pixel for pixel. Change it at any time, or go full screen without interrupting playback.</p>
+<Shot name="modes" lang="en" alt="The same frame in four areas: fit, fill, stretch and actual size" sizes="(min-width: 72rem) 72rem, 92vw" />
+</div></section>
+
+<section class="band full"><div class="inner two">
+<div>
+<h2>No codecs to install or license with it</h2>
+<p class="lead">The plug-in uses AVFoundation on macOS and Media Foundation on Windows, and contains no codecs of its own. What a computer can play, your form can play. What it cannot, such as MKV on macOS, returns a clear error.</p>
+<p class="lead"><a href={href('docs/reference/formats/', 'en')}>See the formats</a></p>
+</div>
+<div>
+<h2>Where it stands</h2>
+<p class="lead">The plug-in is not released yet. This is what has been tested so far.</p>
+<Status lang="en" />
+<p class="lead"><a href={href('status/', 'en')}>Status in full</a></p>
+</div>
+</div></section>
+
+<section class="band tint full"><div class="inner">
+<h2>Start here</h2>
+<ul class="links">
+  <li><a href={href('docs/guide/form/', 'en')}><strong>Play a file in a form</strong>From an empty form to a working player</a></li>
+  <li><a href={href('docs/guide/offscreen/', 'en')}><strong>Read a file without a form</strong>Frames, tags and a library</a></li>
+  <li><a href={href('docs/commands/', 'en')}><strong>All 50 commands</strong>Each with its parameters and an example</a></li>
+  <li><a href={href('docs/guide/troubleshooting/', 'en')}><strong>When something fails</strong>Codes, causes and common questions</a></li>
+</ul>
+</div></section>
