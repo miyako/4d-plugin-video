@@ -2,6 +2,7 @@
 
 #include "Win.h"
 
+#include <nserror.h>
 #include <combaseapi.h>
 #include <objbase.h>
 
@@ -32,9 +33,9 @@ ErrorInfo fromHResult(HRESULT hr, const char* operation, int32_t fallback) {
     e.nativeDomain = "HRESULT";
     e.nativeCode = text;
     switch (hr) {
-        case HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND): case HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND): case HRESULT_FROM_WIN32(ERROR_INVALID_NAME): e.code = kFileNotFound; break;
+        case HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND): case HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND): case HRESULT_FROM_WIN32(ERROR_INVALID_NAME): case NS_E_FILE_NOT_FOUND: e.code = kFileNotFound; break;
         case E_ACCESSDENIED: case HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION): case HRESULT_FROM_WIN32(ERROR_BAD_NETPATH): case HRESULT_FROM_WIN32(ERROR_BAD_NET_NAME):
-        case MF_E_NET_NOCONNECTION: case MF_E_NET_READ: case MF_E_NET_RESOURCE_GONE: case MF_E_NET_SERVER_ACCESSDENIED: case MF_E_NET_SERVER_UNAVAILABLE: e.code = kIO; break;
+        case NS_E_SERVER_NOT_FOUND: case NS_E_REFUSED_BY_SERVER: case MF_E_NET_NOCONNECTION: case MF_E_NET_READ: case MF_E_NET_RESOURCE_GONE: case MF_E_NET_SERVER_ACCESSDENIED: case MF_E_NET_SERVER_UNAVAILABLE: e.code = kIO; break;
         case MF_E_NET_TIMEOUT: e.code = kTimeout; break;
         case MF_E_UNSUPPORTED_BYTESTREAM_TYPE: case MF_E_UNSUPPORTED_SCHEME: case MF_E_INVALID_FILE_FORMAT: e.code = kUnsupportedContainer; break;
         case MF_E_TOPO_CODEC_NOT_FOUND: case MF_E_INVALIDMEDIATYPE: case MF_E_UNSUPPORTED_FORMAT: e.code = kUnsupportedCodec; break;
@@ -66,14 +67,31 @@ const MediaApi& mediaApi() {
         get(plat, "MFCreateFile", a.CreateFile_);
         get(plat, "MFCreateDXGIDeviceManager", a.CreateDXGIDeviceManager);
         get(plat, "MFTEnumEx", a.EnumTransforms);
+        get(plat, "MFCreatePresentationDescriptor", a.CreatePresentationDescriptor);
+        get(plat, "MFCreateAsyncResult", a.CreateAsyncResult);
+        get(plat, "MFInvokeCallback", a.InvokeCallback);
         get(rw, "MFCreateSourceReaderFromMediaSource", a.CreateSourceReader);
         get(d3d, "D3D11CreateDevice", a.CreateDevice);
         get(d2d, "D2D1CreateFactory", a.CreateD2DFactory);
-        (void)mf;
+        get(mf, "MFGetService", a.GetService);
         a.ok = SUCCEEDED(a.error);
         return a;
     }();
     return api;
+}
+
+// Shared by the owner thread and releaseLater; nothing waits here while no owner runs.
+static std::mutex gLateMutex;
+static std::condition_variable gLateWake;
+static std::vector<ComPtr<IUnknown>> gLate;
+static bool gLateOpen = false;
+
+void releaseLater(ComPtr<IUnknown> object) {
+    {
+        std::lock_guard<std::mutex> l(gLateMutex);
+        if (gLateOpen && gLate.size() < 4) { gLate.push_back(std::move(object)); gLateWake.notify_all(); return; }
+    }
+    object.Reset();  // too many wait already: the caller pays, so that decoders do not pile up
 }
 
 void inMta(const std::function<void()>& fn) {
@@ -177,10 +195,25 @@ static ErrorInfo decodeWic(const std::vector<uint8_t>& bytes, int32_t w, int32_t
     return scaleBitmap(f.Get(), frame.Get(), size.w, size.h, out);
 }
 
-static ErrorInfo lastError(const char* operation) { return fromHResult(HRESULT_FROM_WIN32(GetLastError()), operation, kIO); }
+// One spelling for every API: backslashes, no "..", and the long form beyond MAX_PATH, which 4D's manifest does not enable.
+static std::string fullPath(const std::string& path) {
+    std::wstring in = wide(path), out(32768, L'\0');
+    if (in.compare(0, 4, L"\\\\?\\") == 0) return path;
+    DWORD n = GetFullPathNameW(in.c_str(), DWORD(out.size()), out.data(), nullptr);
+    if (!n || n >= out.size()) return path;
+    out.resize(n);
+    if (n >= MAX_PATH - 12) out = out.compare(0, 2, L"\\\\") == 0 ? L"\\\\?\\UNC\\" + out.substr(2) : L"\\\\?\\" + out;
+    return narrow(out.c_str(), int(out.size()));
+}
+
+static ErrorInfo destinationError() {  // whatever the reason, a destination that cannot be written is kIO
+    ErrorInfo e = fromHResult(HRESULT_FROM_WIN32(GetLastError()), "capture", kIO);
+    e.code = kIO;
+    return e;
+}
 
 static HANDLE openForIdentity(const std::string& path) {
-    return CreateFileW(wide(path).c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    return CreateFileW(wide(fullPath(path)).c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
 }
 
 class WinBackend : public IBackend {
@@ -191,20 +224,30 @@ public:
             HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
             const MediaApi& api = mediaApi();
             HRESULT mf = api.ok ? api.Startup(MF_VERSION, MFSTARTUP_FULL) : api.error;
-            std::unique_lock<std::mutex> l(m_);
-            started_ = mf;
-            ready_ = true;
-            cv_.notify_all();
-            cv_.wait(l, [this] { return stop_; });
-            l.unlock();
+            {
+                std::lock_guard<std::mutex> l(m_);
+                started_ = mf;
+                ready_ = true;
+                cv_.notify_all();
+            }
+            for (std::unique_lock<std::mutex> l(gLateMutex);;) {
+                gLateOpen = !stop_;
+                gLateWake.wait(l, [this] { return stop_ || !gLate.empty(); });
+                if (gLate.empty()) break;
+                ComPtr<IUnknown> one = std::move(gLate.back());
+                gLate.pop_back();
+                l.unlock();
+                one.Reset();
+                l.lock();
+            }
             if (SUCCEEDED(mf) && api.ok) api.Shutdown();
             if (SUCCEEDED(com)) CoUninitialize();
         });
     }
     ~WinBackend() override { shutdown(); }
     void shutdown() override {
-        { std::lock_guard<std::mutex> l(m_); stop_ = true; }
-        cv_.notify_all();
+        { std::lock_guard<std::mutex> l(gLateMutex); stop_ = true; gLateOpen = false; }
+        gLateWake.notify_all();
         if (owner_.joinable()) owner_.join();
     }
     PathStyle pathStyle() const override { return PathStyle::Windows; }
@@ -223,8 +266,10 @@ public:
         return c;
     }
 
-    ErrorInfo openReader(const SourceDesc& s, const Cancel& c, std::shared_ptr<IReader>& r, Media& m) override {
+    ErrorInfo openReader(const SourceDesc& given, const Cancel& c, std::shared_ptr<IReader>& r, Media& m) override {
         if (HRESULT hr = started(); FAILED(hr)) return fromHResult(hr, "open", kCodecMissing);
+        SourceDesc s = given;
+        if (!s.remote) s.path = fullPath(s.path);
         ErrorInfo e;
         inMta([&] { e = openWinReader(s, c, r, m); });
         return e;
@@ -244,24 +289,24 @@ public:
         return e;
     }
     ErrorInfo publish(const std::string& target, const std::vector<uint8_t>& bytes, const std::function<bool()>& commit) override {
-        std::wstring path = wide(target);
-        if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) { SetLastError(ERROR_FILE_EXISTS); return lastError("capture"); }
+        std::wstring path = wide(fullPath(target));
+        if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) { SetLastError(ERROR_FILE_EXISTS); return destinationError(); }
         GUID id;
         wchar_t name[40];
         if (FAILED(CoCreateGuid(&id)) || !StringFromGUID2(id, name, 40)) return {kIO, "capture"};
         std::wstring temp = path.substr(0, path.find_last_of(L"\\/") + 1) + L".vid-" + name + L".tmp";
         HANDLE f = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (f == INVALID_HANDLE_VALUE) return lastError("capture");
+        if (f == INVALID_HANDLE_VALUE) return destinationError();
         ErrorInfo e;
         for (size_t at = 0; at < bytes.size() && !e;) {
             DWORD n = 0;
-            if (!WriteFile(f, bytes.data() + at, DWORD(std::min<size_t>(bytes.size() - at, 1 << 20)), &n, nullptr) || !n) e = lastError("capture");
+            if (!WriteFile(f, bytes.data() + at, DWORD(std::min<size_t>(bytes.size() - at, 1 << 20)), &n, nullptr) || !n) e = destinationError();
             at += n;
         }
-        if (!CloseHandle(f) && !e) e = lastError("capture");
+        if (!CloseHandle(f) && !e) e = destinationError();
         if (!e && !commit()) e = {kCancelled, "capture"};
         // Without MOVEFILE_REPLACE_EXISTING the rename fails when the name was taken meanwhile.
-        if (!e && !MoveFileExW(temp.c_str(), path.c_str(), 0)) e = lastError("capture");
+        if (!e && !MoveFileExW(temp.c_str(), path.c_str(), 0)) e = destinationError();
         if (e) DeleteFileW(temp.c_str());
         return e;
     }

@@ -3,6 +3,11 @@
 var $p : Picture
 var $w; $h; $i; $inner : Integer
 Case of 
+	: ((Form.step=2) & (Form.log.indexOf("ready")<0) & (Milliseconds-Form.mark<5000))
+		Form.step:=1  // the first open loads the system's media libraries
+	: ((Form.step=10) & (VID Get state(Form.second)#VID state playing) & (VID Get time($a)<5))
+		Form.step:=9  // HEVC without hardware can need more than one timer interval to start
+		Form.opening:=True
 	: (Form.step=1)
 		test_check(VID Get volume($a)=0.5; "design volume")
 		test_check((VID Get display mode(Form.small)=VID display stretch) & (VID Get muted(Form.small)=1); "design mode and mute")
@@ -59,7 +64,7 @@ Case of
 		$w:=VID SET DISPLAY MODE($a; VID display fit)
 		$w:=VID PLAY($a)
 		FORM GOTO PAGE(2)
-	: (Form.step=9)
+	: ((Form.step=9) & (Form.opening=Null))
 		Form.second:=OBJECT Get value("second")
 		test_check(VID SET SOURCE(Form.second; test_media("hevc_hlg.mov"); New object("loop"; True))=0; "second")
 	: (Form.step=10)
@@ -100,7 +105,7 @@ Case of
 		gui_capture("12-after-fullscreen"; 0)
 		OBJECT MOVE(*; "video"; 0; 40)
 		Form.log:=New collection
-		test_check(VID SET SOURCE($a; test_media("h264.mkv"))=0; "bad container accepted")
+		test_check(VID SET SOURCE($a; test_media(Is macOS ? "h264.mkv" : "text_named.mp4"))=0; "bad container accepted")
 	: (Form.step=19)
 		test_check((VID Get state($a)=VID state error) & (Form.log.join(" ")="error"); "asynchronous error")
 		out("  "+JSON Stringify(VID Get last error($a)))

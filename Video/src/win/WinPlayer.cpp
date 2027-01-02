@@ -44,6 +44,7 @@ public:
     ~WinPlayer() override {
         { std::lock_guard<std::mutex> l(queue_->m); queue_->stop = true; }
         SetEvent(queue_->wake);
+        stopOpening();
         // The last reference can be dropped by this player's own thread, inside a notification.
         if (thread_.get_id() != std::this_thread::get_id()) { thread_.join(); return; }
         stopEngine();
@@ -55,13 +56,14 @@ public:
     // --- IPlayer, any thread ---
     void open(uint64_t gen, std::shared_ptr<IReader> r) override {
         auto reader = std::static_pointer_cast<WinReader>(r);
-        queue_->post([gen, reader](WinPlayer& p) { p.reader_ = reader; p.gen_ = gen; p.opened_ = p.wanted_ = p.restored_ = false; p.boundEnd_ = -1; p.track_ = 0; p.start(); });
+        queue_->post([gen, reader](WinPlayer& p) { p.reader_ = reader; p.origin_ = reader->origin; p.gen_ = gen; p.opened_ = p.wanted_ = p.restored_ = false; p.boundEnd_ = -1; p.track_ = 0; p.start(); });
     }
-    void close() override { queue_->post([](WinPlayer& p) { ++p.gen_; p.reader_.reset(); p.stopEngine(); p.clearPicture(); }); }
+    void close() override { stopOpening(); queue_->post([](WinPlayer& p) { ++p.gen_; p.reader_.reset(); p.stopEngine(); p.clearPicture(); }); }
     void play(double rate) override {
-        queue_->post([rate](WinPlayer& p) {
+        whenSettled([rate](WinPlayer& p) {
             if (!p.engine_) return;
             p.wanted_ = true;
+            p.unpark();
             p.rate_ = rate;
             p.engine_->SetDefaultPlaybackRate(rate);
             p.engine_->SetPlaybackRate(rate);
@@ -69,13 +71,14 @@ public:
             if (FAILED(hr)) p.fail(fromHResult(hr, "playback"));
         });
     }
-    void pause() override { queue_->post([](WinPlayer& p) { p.wanted_ = false; if (p.engine_) p.engine_->Pause(); }); }
+    void pause() override { whenSettled([](WinPlayer& p) { p.wanted_ = false; if (p.engine_) p.engine_->Pause(); }); }
     void seek(uint64_t op, double t, double tolerance) override {
-        queue_->post([=](WinPlayer& p) {
+        whenSettled([=](WinPlayer& p) {
             if (!p.engine_) return;
             p.seekOp_ = op;
             p.seeking_ = true;
-            HRESULT hr = p.engine_->SetCurrentTimeEx(t, tolerance > 0 ? MF_MEDIA_ENGINE_SEEK_MODE_APPROXIMATE : MF_MEDIA_ENGINE_SEEK_MODE_NORMAL);
+            p.park(t, tolerance > 0);
+            HRESULT hr = p.engine_->SetCurrentTimeEx(t + p.origin_, tolerance > 0 ? MF_MEDIA_ENGINE_SEEK_MODE_APPROXIMATE : MF_MEDIA_ENGINE_SEEK_MODE_NORMAL);
             if (FAILED(hr)) { p.seeking_ = false; p.tell([&](IPlayerSink& s) { s.onSeeked(p.gen_, op, false, p.now()); }); }
             p.expectFrames();
         });
@@ -83,24 +86,31 @@ public:
     void setBounds(double, double end) override { queue_->post([end](WinPlayer& p) { p.boundEnd_ = end; }); }
     void setVolume(double v, bool muted) override { queue_->post([=](WinPlayer& p) { p.volume_ = v; p.muted_ = muted; p.applyVolume(); }); }
     void selectTrack(uint64_t op, TrackType type, int32_t id) override {
-        queue_->post([=](WinPlayer& p) {
-            bool ok = type == TrackType::Audio && p.applyTrack(id);
-            if (ok) p.track_ = id;
-            p.tell([&](IPlayerSink& s) { s.onTrack(p.gen_, op, ok); });
+        whenSettled([=](WinPlayer& p) {
+            uint64_t g = p.gen_;
+            ComPtr<IMFMediaSource> source;
+            // The present stream goes on until the new source is open; a failure changes nothing.
+            if (type != TrackType::Audio || !p.engine_ || !p.opened_ || p.openTrack(id, source)) { p.tell([&](IPlayerSink& s) { s.onTrack(g, op, false); }); return; }
+            p.track_ = id;
+            p.reload(source);
+            p.trackOp_ = op;
         });
     }
     double time() override {
+        if (restoring_) return heldTime_;
         ComPtr<IMFMediaEngineEx> e = shared();
-        return e ? e->GetCurrentTime() : -1;
+        if (double parked = parked_; e && parked >= 0) return parked;
+        return e ? std::max(0.0, e->GetCurrentTime() - origin_) : -1;
     }
     double bufferedEnd() override {
+        if (restoring_) return -1;
         ComPtr<IMFMediaEngineEx> e = shared();
         ComPtr<IMFMediaTimeRange> r;
         if (!e || FAILED(e->GetBuffered(&r))) return -1;
         double t = e->GetCurrentTime();
         for (DWORD i = 0; i < r->GetLength(); ++i) {
             double a = 0, b = 0;
-            if (SUCCEEDED(r->GetStart(i, &a)) && SUCCEEDED(r->GetEnd(i, &b)) && a <= t && t <= b) return b;
+            if (SUCCEEDED(r->GetStart(i, &a)) && SUCCEEDED(r->GetEnd(i, &b)) && a <= t && t <= b) return std::max(0.0, b - origin_);
         }
         return -1;
     }
@@ -147,6 +157,7 @@ public:
         draw();
         expectFrames();
     }
+    void lose() { recover(DXGI_ERROR_DEVICE_REMOVED); }
     void setDisplay(DisplayMode m, uint32_t rgb, int32_t w, int32_t h) { mode_ = m; rgb_ = rgb; picture_ = {w, h}; draw(); }
 
 private:
@@ -158,11 +169,24 @@ private:
     ComPtr<IMFMediaEngineEx> engine_;
     ComPtr<Notify> notify_;
     std::shared_ptr<WinReader> reader_;
-    uint64_t gen_ = 0, seekOp_ = 0, engineNumber_ = 0;
-    bool opened_ = false, wanted_ = false, seeking_ = false, restoring_ = false, restored_ = false, muted_ = false;
-    double rate_ = 1, volume_ = 1, boundEnd_ = -1, restoreTo_ = 0, pictureTime_ = 0;
+    uint64_t gen_ = 0, seekOp_ = 0, trackOp_ = 0, engineNumber_ = 0;
+    bool checkPicture_ = false;  // see nudge
+    bool loaded_ = false, opened_ = false, wanted_ = false, seeking_ = false, restored_ = false, muted_ = false;
+    std::atomic<double> origin_{0};  // see WinReader; every other time in this class is a published one
+    double rate_ = 1, volume_ = 1, boundEnd_ = -1, pictureTime_ = 0, firstPicture_ = 0;
     int32_t track_ = 0;
-    SteadyClock::time_point framesUntil_{};
+    // A lost device and a new audio track both replace the engine: same source, position and intent. Until that is done the clock
+    // is held and transport calls wait.
+    std::atomic<bool> restoring_{false};
+    std::atomic<double> heldTime_{0};
+    // The engine refuses to seek past its duration, which ignores the origin: the last pictures are then reached by single steps, and
+    // this is the published position until the next transport call. An exact seek sets it as well. Negative: the engine's clock counts.
+    std::atomic<double> parked_{-1};
+    int steps_ = 0, nudges_ = 0;
+    ComPtr<IMFMediaSource> source_;  // set when the engine does not open the source itself
+    std::vector<std::function<void(WinPlayer&)>> later_;
+    Cancel opening_;  // guarded by the queue's mutex
+    SteadyClock::time_point framesUntil_{}, loadedUntil_{}, checkAt_{};
 
     ComPtr<ID3D11Device> device_;
     ComPtr<ID3D11DeviceContext> context_;
@@ -181,7 +205,18 @@ private:
 
     ComPtr<IMFMediaEngineEx> shared() { std::lock_guard<std::mutex> l(engineMutex_); return engine_; }
     template <class F> void tell(F f) { if (auto s = sink_.lock()) f(*s); }
-    double now() { return engine_ ? engine_->GetCurrentTime() : -1; }
+    void whenSettled(std::function<void(WinPlayer&)> f) {
+        queue_->post([f = std::move(f)](WinPlayer& p) { if (p.restoring_) p.later_.push_back(f); else f(p); });
+    }
+    void resume() {
+        restoring_ = false;
+        expectFrames();
+        if (uint64_t op = std::exchange(trackOp_, 0)) tell([&](IPlayerSink& s) { s.onTrack(gen_, op, true); });
+        for (auto& f : std::exchange(later_, {})) whenSettled(std::move(f));  // again through the queue: one of them can reload again
+        // Last, so that a pause or a seek that waited comes before any sound.
+        if (wanted_) whenSettled([](WinPlayer& p) { if (p.wanted_ && p.engine_) { p.unpark(); p.engine_->SetDefaultPlaybackRate(p.rate_); p.engine_->SetPlaybackRate(p.rate_); p.engine_->Play(); } });
+    }
+    double now() { return engine_ && parked_ >= 0 ? double(parked_) : engine_ ? std::max(0.0, engine_->GetCurrentTime() - origin_) : -1; }
     void fail(ErrorInfo e) { uint64_t g = gen_; tell([&](IPlayerSink& s) { s.onFailed(g, std::move(e)); }); }
     void applyVolume() { if (engine_) { engine_->SetVolume(volume_); engine_->SetMuted(muted_); } }
     void expectFrames() { framesUntil_ = SteadyClock::now() + std::chrono::seconds(1); }
@@ -194,7 +229,7 @@ private:
         auto queue = queue_;
         for (;;) {
             // Nothing to present: sleep until the next call or event. Otherwise look for a frame about twice per refresh.
-            bool active = engine_ && opened_ && (wanted_ || SteadyClock::now() < framesUntil_);
+            bool active = engine_ && (opened_ || loaded_) && (wanted_ || loaded_ || SteadyClock::now() < framesUntil_);
             if (active) {
                 LARGE_INTEGER due;
                 due.QuadPart = view_.shown ? -60000 : -100000;  // 6 ms; 10 ms when only the range end matters
@@ -235,12 +270,19 @@ private:
 
     void tick() {
         if (!engine_) return;
+        if (loaded_ && SteadyClock::now() > loadedUntil_) { checkPicture_ = true; checkAt_ = SteadyClock::now(); begin(); return; }  // not announced: see nudge
         LONGLONG pts = 0;
         HRESULT hr = engine_->HasVideo() ? engine_->OnVideoStreamTick(&pts) : S_FALSE;
         if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) { recover(hr); return; }
-        bool past = wanted_ && !seeking_ && rate_ > 0 && boundEnd_ >= 0 && now() >= boundEnd_ - 1e-4;
+        bool past = wanted_ && !seeking_ && !restoring_ && rate_ > 0 && boundEnd_ >= 0 && now() >= boundEnd_ - 1e-4;
+        double at = std::max(0.0, seconds(pts) - origin_);
+        // While paused, a picture after the position asked for comes from a step or an older seek. The first one of a file can start late.
+        double asked = parked_;
+        bool ahead = asked >= 0 && havePicture_ && !wanted_ && at > asked + 0.002 && at > firstPicture_ + 0.002;
+        if (hr != S_OK && checkPicture_ && !wanted_ && !seeking_ && !loaded_ && !restoring_ && SteadyClock::now() > checkAt_) nudge();
         // A frame that begins at or after the end of the range is never shown.
-        if (hr == S_OK && !(boundEnd_ >= 0 && seconds(pts) >= boundEnd_ - 1e-4 && wanted_)) { if (take(seconds(pts))) draw(); }
+        if (hr == S_OK && !ahead && !(boundEnd_ >= 0 && at >= boundEnd_ - 1e-4 && wanted_)) { if (take(at)) { draw(); if (!wanted_ && !seeking_ && !loaded_ && !restoring_) stepToEnd(); } }
+        if (hr == S_OK && loaded_) { begin(); return; }
         if (past) {
             wanted_ = false;
             engine_->Pause();
@@ -250,16 +292,17 @@ private:
     }
 
     // --- Engine ---
-    void start() {
+    void start(ComPtr<IMFMediaSource> source = nullptr) {
         stopEngine();
-        clearPicture();
+        if (!source) clearPicture();  // a new track keeps the frame on screen meanwhile
+        source_ = std::move(source);
         if (!reader_) return;
         HRESULT hr = makeDevice();
         ComPtr<IMFMediaEngineClassFactory> factory;
         ComPtr<IMFAttributes> a;
         ComPtr<IMFMediaEngine> engine;
         if (SUCCEEDED(hr)) hr = CoCreateInstance(CLSID_MFMediaEngineClassFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
-        if (SUCCEEDED(hr)) hr = mediaApi().CreateAttributes(&a, 3);
+        if (SUCCEEDED(hr)) hr = mediaApi().CreateAttributes(&a, 4);
         notify_ = Microsoft::WRL::Make<Notify>();
         uint64_t number = ++engineNumber_;
         std::weak_ptr<PlayerQueue> queue = queue_;
@@ -269,6 +312,7 @@ private:
         if (SUCCEEDED(hr)) hr = a->SetUnknown(MF_MEDIA_ENGINE_CALLBACK, notify_.Get());
         if (SUCCEEDED(hr)) hr = a->SetUnknown(MF_MEDIA_ENGINE_DXGI_MANAGER, manager_.Get());
         if (SUCCEEDED(hr)) hr = a->SetUINT32(MF_MEDIA_ENGINE_VIDEO_OUTPUT_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM);
+        if (SUCCEEDED(hr) && source_) hr = a->SetUnknown(MF_MEDIA_ENGINE_EXTENSION, extensionFor(source_).Get());
         if (SUCCEEDED(hr)) hr = factory->CreateInstance(0, a.Get(), &engine);
         ComPtr<IMFMediaEngineEx> ex;
         if (SUCCEEDED(hr)) hr = engine.As(&ex);
@@ -277,16 +321,16 @@ private:
         applyVolume();
         ex->SetAutoPlay(FALSE);
         ex->SetPreload(MF_MEDIA_ENGINE_PRELOAD_AUTOMATIC);
-        std::wstring name = wide(reader_->source.path);
+        std::wstring name = source_ ? L"vidsource:" : wide(reader_->source.path);
         BSTR url = SysAllocString(name.c_str());
-        if (reader_->source.remote) hr = ex->SetSource(url);
+        if (source_ || reader_->source.remote) hr = ex->SetSource(url);
         else {
             ComPtr<IMFByteStream> bytes;
             hr = mediaApi().CreateFile_(MF_ACCESSMODE_READ, MF_OPENMODE_FAIL_IF_NOT_EXIST, MF_FILEFLAGS_NONE, name.c_str(), &bytes);
             if (SUCCEEDED(hr)) hr = ex->SetSourceFromByteStream(bytes.Get(), url);
         }
+        // Setting a source starts loading it. A call to Load would abort that and start again, with a source already shut down.
         SysFreeString(url);
-        if (SUCCEEDED(hr)) hr = ex->Load();
         if (FAILED(hr)) fail(fromHResult(hr, "open"));
     }
     void stopEngine() {
@@ -294,45 +338,112 @@ private:
         ComPtr<IMFMediaEngineEx> e;
         { std::lock_guard<std::mutex> l(engineMutex_); e = std::move(engine_); engine_ = nullptr; }
         if (e) { e->Pause(); e->Shutdown(); }
-        seeking_ = restoring_ = false;
+        if (source_) source_->Shutdown();
+        source_.Reset();
+        seeking_ = restoring_ = loaded_ = checkPicture_ = false;
+        parked_ = -1;
+        trackOp_ = 0;
+        later_.clear();
     }
-    bool applyTrack(int32_t id) {
-        if (!engine_ || !reader_) return false;
-        auto wanted = reader_->audioStreams.find(id);
-        DWORD n = 0;
-        if (wanted == reader_->audioStreams.end() || FAILED(engine_->GetNumberOfStreams(&n)) || wanted->second >= n) return false;
-        for (auto& [track, stream] : reader_->audioStreams) if (stream < n && FAILED(engine_->SetStreamSelection(stream, track == id))) return false;
-        return SUCCEEDED(engine_->ApplyStreamSelections());
+    ErrorInfo openTrack(int32_t id, ComPtr<IMFMediaSource>& out) {
+        auto stream = reader_->audioStreams.find(id);
+        if (stream == reader_->audioStreams.end()) return {kInvalidParameter, "track"};
+        ComPtr<IMFMediaSource> whole;
+        Cancel cancel;
+        { std::lock_guard<std::mutex> l(queue_->m); if (queue_->stop) return {kCancelled, "track"}; cancel = opening_ = std::make_shared<CancelToken>(); }
+        ErrorInfo e = openMediaSource(reader_->source, cancel, whole);
+        if (!e) out = withOneAudio(whole, stream->second);
+        return e;
+    }
+    void stopOpening() {  // any thread
+        Cancel c;
+        { std::lock_guard<std::mutex> l(queue_->m); c = std::exchange(opening_, nullptr); }
+        if (c) c->cancel();
+    }
+    void reload(ComPtr<IMFMediaSource> source) {
+        double at = now();
+        bool wanted = wanted_;
+        heldTime_ = at;
+        // Calls that already wait are kept: stopEngine drops them, because it also ends a generation.
+        auto later = std::exchange(later_, {});
+        start(std::move(source));
+        if (!engine_) return;
+        later_ = std::move(later);
+        wanted_ = wanted;
+        restoring_ = true;
+    }
+    void unpark() { parked_ = -1; checkPicture_ = false; }  // playback delivers its own pictures
+    void park(double t, bool approximate) {
+        steps_ = nudges_ = 0;
+        parked_ = approximate && !pastEngine(t) ? -1 : t;
+    }
+    bool pastEngine(double t) {
+        double d = engine_->GetDuration();
+        return origin_ > 0 && std::isfinite(d) && t + origin_ > d;
+    }
+    bool stepToEnd() {  // after the seek and after every step; false when the picture is there
+        double t = parked_, rate = reader_ ? reader_->frameRate : 0;
+        if (t < 0 || !pastEngine(t) || rate <= 0 || steps_ >= 8) return false;
+        double last = std::min(t, reader_->length - 0.5 / rate);
+        if (havePicture_ && std::floor((pictureTime_ + 0.002) * rate) >= std::floor((last + 0.002) * rate)) return false;
+        ++steps_;
+        engine_->FrameStep(TRUE);
+        checkPicture_ = true;
+        checkAt_ = SteadyClock::now() + std::chrono::milliseconds(60);
+        expectFrames();
+        return true;
+    }
+    // A seek while paused sometimes ends without a new picture from the engine, or with one of the former position. One step forward
+    // then usually delivers the right one; otherwise the seek is repeated. The last attempt is a seek, which leaves the engine at the
+    // position. Pictures that last longer than the nominal rate go through this for nothing, and `ahead` keeps the right one.
+    void nudge() {
+        checkPicture_ = false;
+        double t = now(), rate = reader_ ? reader_->frameRate : 0;
+        auto number = [rate](double x) { return std::floor((x + 0.002) * (rate > 0 ? rate : 30)); };
+        if (!engine_->HasVideo() || stepToEnd() || (havePicture_ && number(pictureTime_) == number(t)) || ++nudges_ > 4) return;
+        parked_ = t;  // the step can move the engine's clock
+        checkPicture_ = true;
+        checkAt_ = SteadyClock::now() + std::chrono::milliseconds(60);
+        if (nudges_ % 2) engine_->FrameStep(TRUE);
+        else engine_->SetCurrentTimeEx(t + origin_, MF_MEDIA_ENGINE_SEEK_MODE_NORMAL);
+        expectFrames();
+    }
+    void begin() {  // the source is loaded and its first picture is taken
+        loaded_ = false;
+        if (restoring_) {  // continues at SEEKED
+            park(heldTime_, false);
+            if (FAILED(engine_->SetCurrentTimeEx(heldTime_ + origin_, MF_MEDIA_ENGINE_SEEK_MODE_NORMAL))) resume();
+            return;
+        }
+        opened_ = true;
+        expectFrames();
+        uint64_t g = gen_;
+        tell([&](IPlayerSink& s) { s.onOpened(g); });
     }
     void onEvent(DWORD event, DWORD_PTR p1, DWORD p2) {
         uint64_t g = gen_;
         switch (event) {
             case MF_MEDIA_ENGINE_EVENT_LOADEDDATA:
-                if (restoring_) {  // after the loss of the device
-                    if (track_) applyTrack(track_);
-                    seeking_ = true;
-                    seekOp_ = 0;
-                    engine_->SetCurrentTimeEx(restoreTo_, MF_MEDIA_ENGINE_SEEK_MODE_NORMAL);
-                    expectFrames();
-                } else if (!opened_) {
-                    opened_ = true;
-                    expectFrames();
-                    tell([&](IPlayerSink& s) { s.onOpened(g); });
-                }
+                if (opened_ && !restoring_) break;
+                // A seek that overtakes the first picture can leave the engine without a picture until it plays.
+                loaded_ = true;
+                loadedUntil_ = SteadyClock::now() + std::chrono::milliseconds(200);
+                if (!engine_->HasVideo()) begin();
                 break;
             case MF_MEDIA_ENGINE_EVENT_SEEKED:
                 seeking_ = false;
+                checkPicture_ = true;
+                checkAt_ = SteadyClock::now() + std::chrono::milliseconds(60);
                 expectFrames();
                 if (restoring_) {
-                    restoring_ = false;
-                    if (wanted_) { engine_->SetDefaultPlaybackRate(rate_); engine_->SetPlaybackRate(rate_); engine_->Play(); }
+                    resume();
                 } else if (uint64_t op = std::exchange(seekOp_, 0)) {
                     double t = now();
                     tell([&](IPlayerSink& s) { s.onSeeked(g, op, true, t); });
                 }
                 break;
             case MF_MEDIA_ENGINE_EVENT_PLAYING: if (wanted_) tell([&](IPlayerSink& s) { s.onAdvancing(g); }); break;
-            case MF_MEDIA_ENGINE_EVENT_WAITING: case MF_MEDIA_ENGINE_EVENT_BUFFERINGSTARTED: if (wanted_ && !seeking_) tell([&](IPlayerSink& s) { s.onWaiting(g); }); break;
+            case MF_MEDIA_ENGINE_EVENT_WAITING: case MF_MEDIA_ENGINE_EVENT_BUFFERINGSTARTED: if (wanted_ && !seeking_ && !restoring_) tell([&](IPlayerSink& s) { s.onWaiting(g); }); break;
             case MF_MEDIA_ENGINE_EVENT_STALLED: tell([&](IPlayerSink& s) { s.onStalled(g); }); break;
             case MF_MEDIA_ENGINE_EVENT_ENDED:
                 if (wanted_) { wanted_ = false; tell([&](IPlayerSink& s) { s.onEnded(g); }); }
@@ -376,10 +487,11 @@ private:
     void releaseDevice() {
         if (d2d_) d2d_->SetTarget(nullptr);
         target_.Reset();
+        chain_.Reset();
+        if (context_) { context_->ClearState(); context_->Flush(); }  // or the window still counts as taken by the old swap chain
         pictureBitmap_.Reset();
         pictureTexture_.Reset();
         havePicture_ = false;
-        chain_.Reset();
         d2d_.Reset();
         factory_.Reset();
         manager_.Reset();
@@ -389,16 +501,15 @@ private:
     // One attempt per source: a new device, the same source, position, track and intent.
     void recover(HRESULT why) {
         if (restored_ || !reader_ || !opened_) { fail(fromHResult(why, "playback")); return; }
-        double at = std::max(0.0, now());
-        bool wanted = wanted_;
-        stopEngine();
-        releaseDevice();
         restored_ = true;
-        start();
-        if (!engine_) return;
-        restoreTo_ = at;
-        wanted_ = wanted;
-        restoring_ = true;
+        ComPtr<IMFMediaSource> source;
+        if (track_) if (ErrorInfo e = openTrack(track_, source)) { fail(std::move(e)); return; }
+        uint64_t op = trackOp_;  // the device can go while a track is being changed
+        double held = heldTime_;
+        bool again = restoring_;
+        releaseDevice();
+        reload(std::move(source));
+        if (again) { heldTime_ = held; trackOp_ = op; }
     }
 
     // --- Pictures ---
@@ -432,6 +543,7 @@ private:
         HRESULT hr = engine_->TransferVideoFrame(pictureTexture_.Get(), &all, &whole, &black);
         if (FAILED(hr)) { if (hr == DXGI_ERROR_DEVICE_REMOVED) recover(hr); return false; }
         havePicture_ = true;
+        if (!opened_) firstPicture_ = time;
         pictureTime_ = time;
         return true;
     }
@@ -522,6 +634,7 @@ private:
 };
 
 std::shared_ptr<IPlayer> createWinPlayer(std::weak_ptr<IPlayerSink> s) { return std::make_shared<WinPlayer>(std::move(s)); }
+void loseDevice(const std::shared_ptr<IPlayer>& p) { static_cast<WinPlayer*>(p.get())->queue()->post([](WinPlayer& w) { w.lose(); }); }
 
 // --- The window -------------------------------------------------------------------------------------
 
@@ -595,9 +708,15 @@ struct SurfaceCore : std::enable_shared_from_this<SurfaceCore> {
         if (IsWindow(host)) SetFocus(host);
         if (report) if (auto s = sink.lock()) s->onFullscreen(false);
     }
+    void abandon() {  // no more work; what is queued is released outside the lock, since it can hold the last reference
+        std::deque<std::function<void(SurfaceCore&)>> rest;
+        std::lock_guard<std::mutex> l(m);
+        gone = true;
+        rest.swap(work);
+    }
     void finish() {
         leave(false);
-        { std::lock_guard<std::mutex> l(m); gone = true; work.clear(); }
+        abandon();
         static_cast<WinPlayer*>(player.get())->queue()->post([](WinPlayer& p) { p.setView({}); });
         HWND w = std::exchange(child, nullptr);
         if (w) DestroyWindow(w);
@@ -610,7 +729,7 @@ static LRESULT CALLBACK surfaceProc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
     if (msg == WM_NCDESTROY) {
         SetWindowLongPtrW(w, GWLP_USERDATA, 0);
         if (held) {
-            if (auto c = held->lock()) if (c->child == w) { std::lock_guard<std::mutex> l(c->m); c->child = nullptr; c->gone = true; }  // the host closed its window first
+            if (auto c = held->lock()) if (c->child == w) { { std::lock_guard<std::mutex> l(c->m); c->child = nullptr; } c->abandon(); }  // the host closed its window first
             delete held;
         }
         return DefWindowProcW(w, msg, wp, lp);
@@ -694,7 +813,11 @@ public:
         static_cast<WinPlayer*>(core->player.get())->queue()->post([=](WinPlayer& p) { p.setDisplay(m, rgb, w, h); });
     }
     void setFullscreen(bool on) override { core->post([on](SurfaceCore& c) { if (on) c.enter(); else c.leave(true); }); }
-    void detach() override { core->post([](SurfaceCore& c) { c.finish(); }); }
+    void detach() override {  // the message keeps the core alive until the window thread has closed both windows
+        core->post([keep = core](SurfaceCore& c) { c.finish(); });
+        std::lock_guard<std::mutex> l(core->m);
+        if (!core->child) core->work.clear();
+    }
 
 private:
     std::shared_ptr<SurfaceCore> core;

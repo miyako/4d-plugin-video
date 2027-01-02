@@ -1,7 +1,7 @@
 # Gate 0: host contract
 
-**Status: not passed.** macOS is proven for the cases listed here. Windows, 4D Server and several macOS cases are **unverified**.
-Until Windows passes, the selectors in `commands.json` stay provisional.
+**Status: not passed.** macOS and Windows are proven for the cases listed here. 4D Server, printing, mixed displays and the other cases at the end are **unverified**.
+Until they pass, the selectors in `commands.json` stay provisional.
 
 ## Pinned environment
 
@@ -12,7 +12,9 @@ Until Windows passes, the selectors in `commands.json` stay provisional.
 | SDK | `4D-Plugin-SDK` submodule, `cd97d18` |
 | Compiler | Xcode 26.3, CMake 4.2, C++20 |
 | Deployment target | macOS 11.0, arm64 and x86_64 |
-| Windows | no machine, no SDK: source written, never compiled |
+| Windows host | 4D 21.2, x64 |
+| Windows system | Windows 11 (26300) ARM64 in a virtual machine, x64 emulation, one display at 200 % |
+| Windows compiler | Visual Studio 2022 with ClangCL, CMake 3.31 |
 
 ## Repeat the experiments
 
@@ -31,10 +33,27 @@ PROJECT=$PWD/Video/Video-test/Project/Video.4DProject bash gate0/run4d.sh gui_al
 python3 gate0/check_gui_frames.py
 ```
 
-For compiled mode, run `compile_all` with `--opening-mode interpreted` first, then `test_all` with `--opening-mode compiled`.
+On Windows (PowerShell 7; the frame check needs Pillow):
+
+```powershell
+cmake -S gate0/probe -B gate0/probe/build -G "Visual Studio 17 2022" -A x64 -T ClangCL; cmake --build gate0/probe/build --config Release
+```
+```powershell
+gate0/run4d.ps1 test_all -Headless
+```
+```powershell
+gate0/run4d.ps1 gui_all -Timeout 60
+```
+```powershell
+python gate0/check_gui_frames.py
+```
+
+If 4D reports error -9949 (license) for every command, look at `Video.4DX` first: 4D says the same when it cannot load the file.
+
+For compiled mode, run `compile_all` with `--opening-mode interpreted` first, then `test_all` with `--opening-mode compiled` (`-Headless` and `-Compiled` on Windows). `compile_all` replaces the compiled code and the `Libraries` of the other platform.
 
 `gui_all` and `gui_design` need `VideoProbe.bundle` beside `Video.bundle` in `Video/Video-test/Plugins` for the window captures.
-Evidence: `gate0/evidence/macos` (probe) and `gate0/evidence/macos/plugin` (the product).
+Evidence: `gate0/evidence/macos` (probe) and `gate0/evidence/macos/plugin` (the product); `gate0/evidence/windows/plugin` (the product).
 
 ## Findings on macOS
 
@@ -54,6 +73,18 @@ Evidence: `gate0/evidence/macos` (probe) and `gate0/evidence/macos/plugin` (the 
 | Callback | `PA_GetMethodID` and `PA_ExecuteMethodByID` from the idle event, in the process that owns the form. Closing the form from the callback works. |
 | Keys | 4D sends key events only while its window is active. |
 | `FORM SCREENSHOT` | Contains the background of the area, not the video. Use `VID Get picture`. |
+
+## Findings on Windows
+
+| Question | Answer |
+|---|---|
+| Window | `fWinHWND` is the form window, an MDI child. Each area owns one child window in it, and 4D keeps the mouse. |
+| Thread | `PA_RunInMainProcess` reaches the window thread; areas, page changes, fullscreen and closing work through it. |
+| Coordinates | Areas come in points. At 200 % the plug-in multiplies them by the window's DPI. Drawing contexts are already scaled. |
+| Z-order, clipping, pages, token, callback | As on macOS. |
+| Keys | With the area focused and the window active, Space reaches the area. |
+| `OB Get type` | The SDK's `PA_GetObjectPropertyType` passes uninitialized variables, which crashed 4D 21.2. The plug-in makes the call itself. |
+| Design window | 4D paints it only after the startup method has returned, so `gui_design` captures an empty window. `00-design.png` was taken from the screen instead. Quitting 4D from a method while that window was open crashed 4D twice, with no plug-in code on the stack. |
 
 ## Calling convention (ABI)
 
@@ -76,9 +107,11 @@ Two findings changed the specification:
 | Modal dialog in front, scrolled subform, minimize and restore | passed with the probe |
 | Design poster | passed |
 
+All rows but the one of the probe also pass on Windows, at 200 %. `test_all` passes there interpreted, compiled and in tool4d.
+
 ## Unverified
 
-- Everything on Windows: compilation, child window, DPI 100 to 200 %, device loss, `PA_RunInMainProcess` as the way to the window thread, legacy printing.
-- Typed keys in an area, tab order, file drop, real scroll-wheel events (the unattended 4D window was never active).
+- Windows: 100 % and 150 %, displays of different scale, a physical x64 computer, a device that is really removed (a simulated loss passes), legacy printing, modal dialog in front, scrolled subform, minimize and restore.
+- Typed keys on macOS, tab order, file drop, real scroll-wheel events (the unattended 4D window was never active).
 - Non-Retina and several monitors, printing and print preview.
-- 4D Server and tool4d.
+- 4D Server; tool4d on macOS.
