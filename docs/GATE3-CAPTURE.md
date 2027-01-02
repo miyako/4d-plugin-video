@@ -1,6 +1,6 @@
 # Image evidence (Gate 3)
 
-**Status: passed on macOS; Windows unverified.**
+**Status: passed on macOS and on one Windows machine, except for the differences listed under Windows.**
 
 Every fixture frame carries its number as a 12-bit bar, so a test reads the number from the pixels.
 
@@ -32,3 +32,17 @@ The large differences sit on hard color edges. The general offset is expected: m
 Footage without color tags is converted by the system's own guess.
 
 HDR stills are tone-mapped by macOS. Their black and white levels are checked; their colors were not compared with a reference.
+
+## Windows
+
+The frame times, variable rate, long GOP, rotation, anamorphic and export rows pass in `win_tests frame_`.
+
+| Still | Mean difference (of 255) | Samples off by more than 40 |
+|---|---|---|
+| numbered, 1.01 s | 2.3 | 0.16 % |
+| rotated, 0.5 s | 2.3 | 0.16 % |
+| anamorphic, 0.5 s | 2.6 | 0.48 % |
+
+- HDR stills return error 11, ProRes does not open, and a mirror flag is ignored.
+- Media Foundation ignores the edit list of MP4 and MOV files, which shifts pictures by up to two frames. The plug-in corrects it.
+- Stills of a live stream are untested, because HLS does not open.

@@ -38,7 +38,7 @@ Build a minimal plug-in and a real 4D test form on **both** platforms. Use one l
 
 ### 2.1 Decisions from the macOS host proof
 
-Evidence and status are in `docs/GATE0-HOSTING.md`. Gate 0 is **not** passed while Windows is unverified, so selectors stay provisional. These findings override the text below where they differ:
+Evidence and status are in `docs/GATE0-HOSTING.md`. Gate 0 is **not** passed while 4D Server, printing and mixed displays are unverified, so selectors stay provisional. These findings override the text below where they differ:
 
 - **Boolean results are Integer 0 or 1.** 4D 21.3 types a Boolean plug-in result as Real.
 - **Omitted equals 0.** 4D passes 0 or empty for an omitted argument and nothing reveals it. So `SEEK` tolerance defaults to 0 (exact), `PLAY` rate 0 means the remembered speed, and the `SET EVENT METHOD` interval defaults to 0 (no `time` events).
@@ -47,6 +47,7 @@ Evidence and status are in `docs/GATE0-HOSTING.md`. Gate 0 is **not** passed whi
 - **Design properties** are the `customProperties` object of the form JSON.
 - **Overlap:** native video draws above 4D objects that overlap the area.
 - **Playing** is reported when the media clock moves, about 0.1 to 0.25 s after the request.
+- **Windows** offers no chapters, subtitles, HLS, mirror flag or HDR stills through Media Foundation. They return error 11 or 4, or are documented as missing.
 
 ## 3. Code boundaries and ownership
 

@@ -4,7 +4,7 @@ English | [日本語](MANUAL.ja.md) | [Command reference](COMMANDS.md)
 
 Plays video and audio in a form area and reads frames, tags and tracks without a form. It uses AVFoundation on macOS and Media Foundation on Windows, and ships no codecs.
 
-> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: the plug-in compiles and loads in tool4d 21.1, but does not pass its 4D test yet and has never been tried in a form. There is no signed release yet.
+> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: tested with 4D 21.2 on one virtual machine. There is no signed release yet.
 
 ## Install
 
@@ -125,6 +125,7 @@ Without an argument, `capture()` takes the **current** frame, unlike the command
 - The video covers 4D objects that overlap the area. Put controls beside it.
 - `FORM SCREENSHOT` and printing do not include the video. Print a picture from `VID Get picture`.
 - No DRM, recording, playlists, external subtitles or gapless loops. A loop pauses for about 0.1 to 0.2 s.
+- Windows: no chapters, no subtitles, no HLS, no stills of HDR video. Mirrored clips are shown as stored.
 - macOS does not open MKV or WebM. See the [format matrix](FORMAT-MATRIX.md).
 - Live streams cannot seek, step or loop.
 - Opening a URL lets the system follow redirects. On a server, accept approved local files only.
@@ -151,6 +152,15 @@ cmake -S Video -B Video/build && cmake --build Video/build --parallel 4
 ```
 ```bash
 ctest --test-dir Video/build --output-on-failure
+```
+
+On Windows, with Visual Studio 2022 and its Clang tools:
+
+```powershell
+cmake -S Video -B Video/build -G "Visual Studio 17 2022" -A x64 -T ClangCL; cmake --build Video/build --config Release
+```
+```powershell
+ctest --test-dir Video/build -C Release --output-on-failure
 ```
 
 The bundle goes to `Video/Video-test/Plugins`. Change commands only in `commands.json`, then run `python3 tools/gen_bindings.py`.

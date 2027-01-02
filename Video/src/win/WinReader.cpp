@@ -74,13 +74,25 @@ static ErrorInfo openSource(const SourceDesc& d, const Cancel& cancel, std::shar
     return {};
 }
 
+ErrorInfo openMediaSource(const SourceDesc& d, const Cancel& cancel, ComPtr<IMFMediaSource>& out) {
+    std::shared_ptr<Source> s;
+    if (ErrorInfo e = openSource(d, cancel, s)) return e;
+    s->down = true;  // no longer ours
+    out = s->media;
+    return {};
+}
+
 // A source reader of its own per operation: no shared position, and a cancelled one is simply dropped.
 struct Opened {
     std::shared_ptr<Source> source;
     ComPtr<IMFSourceReader> reader;
     Cancel cancel;
     int callback = 0;
-    ~Opened() { if (cancel && callback) cancel->removeCallback(callback); reader.Reset(); }
+    ~Opened() {
+        if (cancel && callback) cancel->removeCallback(callback);
+        if (source) source->shutdown();  // closes the file now
+        if (reader) releaseLater(std::move(reader));
+    }
 };
 
 static ErrorInfo openReader(const SourceDesc& d, const Cancel& cancel, DWORD stream, bool decode, Opened& o) {
@@ -99,12 +111,26 @@ static ErrorInfo openReader(const SourceDesc& d, const Cancel& cancel, DWORD str
     return cancel->cancelled() ? ErrorInfo(kCancelled, "frame") : ErrorInfo();
 }
 
-static HRESULT seekTo(IMFSourceReader* r, double t) {
+static HRESULT seekTo(IMFSourceReader* r, double t, double length) {
+    if (length >= 0) t = std::min(t, length - 0.001);  // the last pictures can start later than that, see WinReader::origin
     PROPVARIANT v;
     PropVariantInit(&v);
     v.vt = VT_I8;
     v.hVal.QuadPart = ticks(std::max(0.0, t));
     return r->SetCurrentPosition(GUID_NULL, v);  // lands on the key frame at or before t
+}
+
+// By default the video processor resamples a stream with a variable frame rate to a constant one, which drops and retimes pictures.
+static void keepFrameTimes(IMFSourceReader* r, DWORD stream) {
+    ComPtr<IMFSourceReaderEx> ex;
+    if (FAILED(r->QueryInterface(IID_PPV_ARGS(&ex)))) return;
+    for (DWORD k = 0;; ++k) {
+        GUID category = GUID_NULL;
+        ComPtr<IMFTransform> t;
+        ComPtr<IMFAttributes> a;
+        if (FAILED(ex->GetTransformForStream(stream, k, &category, &t))) return;
+        if (category == MFT_CATEGORY_VIDEO_PROCESSOR && SUCCEEDED(t->GetAttributes(&a)) && a) a->SetUINT32(MF_XVP_DISABLE_FRC, TRUE);
+    }
 }
 
 // --- Frames -----------------------------------------------------------------------------------------
@@ -178,14 +204,15 @@ ErrorInfo WinReader::frame(const FrameRequest& q, const Cancel& cancel, Image& o
         if (SUCCEEDED(hr)) hr = want->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_RGB32);
         if (SUCCEEDED(hr)) hr = o.reader->SetCurrentMediaType(videoStream, nullptr, want.Get());
         if (FAILED(hr)) { e = fromHResult(hr, "frame"); return; }
+        keepFrameTimes(o.reader.Get(), videoStream);
         Shape shape;
         e = shapeOf(o.reader.Get(), videoStream, shape);
         if (e) return;
-        hr = seekTo(o.reader.Get(), q.time);
+        hr = seekTo(o.reader.Get(), q.time + origin, length);
         // Keep the last sample that starts at or before the time. Durations are not trusted: the next sample decides.
         ComPtr<IMFSample> shown;
         LONGLONG shownAt = 0;
-        const LONGLONG target = ticks(q.time) + 10;  // one microsecond for rounding
+        const LONGLONG target = ticks(q.time + origin) + 10;  // one microsecond for rounding
         while (SUCCEEDED(hr)) {
             if (cancel->cancelled()) { e = {kCancelled, "frame"}; return; }
             DWORD flags = 0;
@@ -204,7 +231,7 @@ ErrorInfo WinReader::frame(const FrameRequest& q, const Cancel& cancel, Image& o
         if (cancel->cancelled()) { e = {kCancelled, "frame"}; return; }
         if (!shown) { e = FAILED(hr) ? fromHResult(hr, "frame") : ErrorInfo(kCaptureFailed, "frame"); return; }
         e = copySample(shown.Get(), shape, q.width, q.height, out);
-        out.time = seconds(shownAt);
+        out.time = std::max(0.0, seconds(shownAt) - origin);
     });
     return e;
 }
@@ -216,13 +243,13 @@ ErrorInfo WinReader::sampleTime(double from, int32_t steps, const Cancel& cancel
     inMta([&] {
         constexpr int kReorder = 32;         // no supported codec delays output by more pictures
         constexpr size_t kMost = 200000;
-        const LONGLONG target = ticks(from) + 10;
+        const LONGLONG target = ticks(from + origin) + 10;
         for (double back = 2;; back *= 4) {
             Opened o;
             e = openReader(source, cancel, videoStream, false, o);
             if (e) return;
-            double start = std::max(0.0, from - (steps < 0 ? back : 0));
-            HRESULT hr = seekTo(o.reader.Get(), start);
+            double start = std::max(0.0, from + origin - (steps < 0 ? back : 0));
+            HRESULT hr = seekTo(o.reader.Get(), start, length);
             std::vector<LONGLONG> times;
             int beyond = 0;
             bool end = false;
@@ -246,7 +273,7 @@ ErrorInfo WinReader::sampleTime(double from, int32_t steps, const Cancel& cancel
             if (index < 0) { e = {kCaptureFailed, "step"}; return; }
             index += steps;
             if (index < 0 || index >= ptrdiff_t(times.size())) { e = {kOutOfRange, "step"}; return; }
-            out = seconds(times[size_t(index)]);
+            out = std::max(0.0, seconds(times[size_t(index)]) - origin);
             return;
         }
     });
@@ -288,25 +315,43 @@ static std::string textOf(IPropertyStore* store, const PROPERTYKEY& key) {
     return s;
 }
 
-static void readTags(const std::string& path, Media& m) {
+static std::vector<uint8_t> trimToPicture(std::vector<uint8_t> b) {
+    static const uint8_t png[] = {0x89, 'P', 'N', 'G'}, jpeg[] = {0xFF, 0xD8, 0xFF};
+    auto end = b.begin() + ptrdiff_t(std::min<size_t>(b.size(), 64));
+    auto at = std::min(std::search(b.begin(), end, std::begin(png), std::end(png)), std::search(b.begin(), end, std::begin(jpeg), std::end(jpeg)));
+    if (at == end) return {};
+    b.erase(b.begin(), at);
+    return b;
+}
+
+// Local files: the shell's property handler. Otherwise the media source's own store, but never for MP4 and its relatives: there
+// MFGetService waits forever once the process has used the shell's MP4 handler, which any file dialog of the host does.
+static void readTags(const SourceDesc& d, IMFMediaSource* media, Media& m) {
     ComPtr<IPropertyStore> p;
-    if (FAILED(SHGetPropertyStoreFromParsingName(wide(path).c_str(), nullptr, GPS_DEFAULT, IID_PPV_ARGS(&p)))) return;
+    if (d.remote || FAILED(SHGetPropertyStoreFromParsingName(wide(d.path).c_str(), nullptr, GPS_DEFAULT, IID_PPV_ARGS(&p))))
+        if (m.info.container == "mp4" || m.info.container == "mov" || m.info.container == "m4a" || FAILED(mediaApi().GetService(media, MF_PROPERTY_HANDLER_SERVICE, IID_PPV_ARGS(&p)))) return;
     Tags& t = m.tags;
     std::string track, disc;
     const struct { const PROPERTYKEY* key; const char* name; std::string* to; } fields[] = {
         {&PKEY_Title, "System.Title", &t.title}, {&PKEY_Music_Artist, "System.Music.Artist", &t.artist}, {&PKEY_Music_AlbumTitle, "System.Music.AlbumTitle", &t.album},
         {&PKEY_Music_AlbumArtist, "System.Music.AlbumArtist", &t.albumArtist}, {&PKEY_Music_Composer, "System.Music.Composer", &t.composer}, {&PKEY_Music_Genre, "System.Music.Genre", &t.genre},
-        {&PKEY_Music_TrackNumber, "System.Music.TrackNumber", &track}, {&PKEY_Music_PartOfSet, "System.Music.PartOfSet", &disc}, {&PKEY_Media_Year, "System.Media.Year", &t.date},
+        {&PKEY_Music_TrackNumber, "System.Music.TrackNumber", &track}, {&PKEY_Music_PartOfSet, "System.Music.PartOfSet", &disc}, {&PKEY_Media_DateReleased, "System.Media.DateReleased", &t.date},
         {&PKEY_Comment, "System.Comment", &t.comment}, {&PKEY_Copyright, "System.Copyright", &t.copyright}, {&PKEY_Media_EncodedBy, "System.Media.EncodedBy", &t.encoder},
         {&PKEY_Media_DateEncoded, "System.Media.DateEncoded", &t.creationDate}, {&PKEY_ApplicationName, "System.ApplicationName", &t.software}};
     for (auto& f : fields) {
         *f.to = textOf(p.Get(), *f.key);
         if (!f.to->empty()) t.raw.push_back({f.name, *f.to, "windows.property", ""});
     }
+    auto orElse = [&](std::string& to, const PROPERTYKEY& key, const char* name) {
+        if (to.empty() && !(to = textOf(p.Get(), key)).empty()) t.raw.push_back({name, to, "windows.property", ""});
+    };
+    orElse(t.date, PKEY_Media_Year, "System.Media.Year");
+    orElse(t.encoder, PKEY_Media_EncodingSettings, "System.Media.EncodingSettings");
     t.track = positiveNumerator(track);
     t.disc = positiveNumerator(disc);
 
-    // The shell publishes the embedded cover as a thumbnail stream. It does not synthesize one from the video here.
+    // The embedded cover is published as a thumbnail stream. For a video without one the shell makes a bitmap of some frame:
+    // that is not artwork, so only the formats that files embed are accepted. ID3 covers can be preceded by a stray byte.
     PROPVARIANT v;
     PropVariantInit(&v);
     if (SUCCEEDED(p->GetValue(PKEY_ThumbnailStream, &v)) && v.vt == VT_STREAM && v.pStream) {
@@ -318,7 +363,7 @@ static void readTags(const std::string& path, Media& m) {
                 ULONG got = 0;
                 LARGE_INTEGER zero = {};
                 v.pStream->Seek(zero, STREAM_SEEK_SET, nullptr);
-                if (SUCCEEDED(v.pStream->Read(bytes.data(), ULONG(bytes.size()), &got)) && got == bytes.size()) m.artwork = std::move(bytes);
+                if (SUCCEEDED(v.pStream->Read(bytes.data(), ULONG(bytes.size()), &got)) && got == bytes.size()) m.artwork = trimToPicture(std::move(bytes));
             }
         }
     }
@@ -326,7 +371,7 @@ static void readTags(const std::string& path, Media& m) {
 }
 
 static std::string containerOf(IMFPresentationDescriptor* pd, const SourceDesc& d) {
-    static const std::map<std::string, std::string> names = {{"video/mp4", "mp4"}, {"audio/mp4", "mp4"}, {"audio/mpeg", "mp3"}, {"audio/mp3", "mp3"}, {"audio/wav", "wav"}, {"audio/x-wav", "wav"},
+    static const std::map<std::string, std::string> names = {{"video/mp4", "mp4"}, {"audio/mp4", "m4a"}, {"audio/mpeg", "mp3"}, {"audio/mp3", "mp3"}, {"audio/wav", "wav"}, {"audio/x-wav", "wav"},
         {"video/x-ms-wmv", "asf"}, {"audio/x-ms-wma", "asf"}, {"video/x-ms-asf", "asf"}, {"video/avi", "avi"}, {"video/x-msvideo", "avi"}, {"video/x-matroska", "mkv"}, {"video/webm", "webm"},
         {"audio/aac", "adts"}, {"audio/vnd.dlna.adts", "adts"}, {"audio/flac", "flac"}, {"audio/x-flac", "flac"}, {"video/mpeg", "mpeg"}, {"video/vnd.dlna.mpeg-tts", "mpegts"}, {"video/quicktime", "mov"}};
     wchar_t* mime = nullptr;
@@ -360,10 +405,38 @@ ErrorInfo openWinReader(const SourceDesc& d, const Cancel& cancel, std::shared_p
     i.container = containerOf(pd.Get(), d);
     UINT64 duration = 0;
     i.duration = SUCCEEDED(pd->GetUINT64(MF_PD_DURATION, &duration)) && duration ? seconds(LONGLONG(duration)) : -1;
+    r->length = i.duration;
     i.live = d.remote && i.duration < 0;
     source->media->GetCharacteristics(&traits);
     i.seekable = (traits & MFMEDIASOURCE_CAN_SEEK) && i.duration >= 0;
-    bool videoDecodes = false, audioDecodes = false;
+    HRESULT decoding = E_FAIL;  // of the first picture, or of the first sound when there is none
+    bool decoder = false;
+    DWORD firstAudio = 0;
+    // Whether a stream can be decoded: decode its first sample. Accepting the type proves only that a decoder exists, not
+    // that it knows this profile. A remote stream is not decoded for this; its first samples are only read.
+    auto tryFirst = [&](DWORD n, const GUID& major, const GUID& wanted) {
+        Opened o;
+        ComPtr<IMFMediaType> w;
+        if (openReader(d, cancel, n, !d.remote && major == MFMediaType_Video, o)) return;
+        if (!d.remote) {
+            decoding = mediaApi().CreateMediaType(&w);
+            if (SUCCEEDED(decoding)) decoding = w->SetGUID(MF_MT_MAJOR_TYPE, major);
+            if (SUCCEEDED(decoding)) decoding = w->SetGUID(MF_MT_SUBTYPE, wanted);
+            if (SUCCEEDED(decoding)) decoding = o.reader->SetCurrentMediaType(n, nullptr, w.Get());
+            if (FAILED(decoding)) return;
+        }
+        decoder = true;
+        double first = -1;
+        for (int k = 0; k < (d.remote ? 4 : 1);) {  // undecoded samples can precede the first picture in order
+            DWORD flags = 0;
+            LONGLONG at = 0;
+            ComPtr<IMFSample> sample;
+            decoding = o.reader->ReadSample(n, 0, nullptr, &flags, &at, &sample);
+            if (FAILED(decoding) || (flags & (MF_SOURCE_READERF_ENDOFSTREAM | MF_SOURCE_READERF_ERROR))) break;
+            if (sample) { ++k; first = first < 0 ? seconds(at) : std::min(first, seconds(at)); }
+        }
+        if (first >= 0 && major == MFMediaType_Video && (i.container == "mp4" || i.container == "mov")) r->origin = first;
+    };
     for (DWORD n = 0; n < count; ++n) {
         BOOL selected = FALSE;
         ComPtr<IMFStreamDescriptor> sd;
@@ -386,13 +459,6 @@ ErrorInfo openWinReader(const SourceDesc& d, const Cancel& cancel, std::shared_p
         CoTaskMemFree(text);
         if (t.language == "und") t.language.clear();
         UINT32 rate = MFGetAttributeUINT32(type.Get(), MF_MT_AVG_BITRATE, 0);
-        // Whether a decoder exists for a stream: ask a reader to produce an uncompressed type.
-        auto decodes = [&](const GUID& wanted) {
-            Opened o;
-            ComPtr<IMFMediaType> w;
-            return !openReader(d, cancel, n, major == MFMediaType_Video, o) && SUCCEEDED(mediaApi().CreateMediaType(&w)) && SUCCEEDED(w->SetGUID(MF_MT_MAJOR_TYPE, major)) &&
-                   SUCCEEDED(w->SetGUID(MF_MT_SUBTYPE, wanted)) && SUCCEEDED(o.reader->SetCurrentMediaType(n, nullptr, w.Get()));
-        };
         if (major == MFMediaType_Video) {
             UINT32 w = 0, h = 0, pn = 1, pd_ = 1, fn = 0, fd = 1;
             MFGetAttributeSize(type.Get(), MF_MT_FRAME_SIZE, &w, &h);
@@ -414,7 +480,7 @@ ErrorInfo openWinReader(const SourceDesc& d, const Cancel& cancel, std::shared_p
                 r->natural = shown;
                 i.width = shown.w;
                 i.height = shown.h;
-                if (SUCCEEDED(MFGetAttributeRatio(type.Get(), MF_MT_FRAME_RATE, &fn, &fd)) && fd) i.frameRate = double(fn) / fd;
+                if (SUCCEEDED(MFGetAttributeRatio(type.Get(), MF_MT_FRAME_RATE, &fn, &fd)) && fd) i.frameRate = r->frameRate = double(fn) / fd;
                 switch (MFGetAttributeUINT32(type.Get(), MF_MT_VIDEO_PRIMARIES, 0)) {
                     case MFVideoPrimaries_BT709: i.colorPrimaries = "bt709"; break;
                     case MFVideoPrimaries_BT2020: i.colorPrimaries = "bt2020"; break;
@@ -431,7 +497,7 @@ ErrorInfo openWinReader(const SourceDesc& d, const Cancel& cancel, std::shared_p
                     default: break;
                 }
                 r->hdr = !i.hdr.empty();
-                videoDecodes = d.remote || decodes(MFVideoFormat_RGB32);  // a remote source is not opened again only to ask
+                tryFirst(n, major, MFVideoFormat_RGB32);
             }
         } else if (major == MFMediaType_Audio) {
             t.type = TrackType::Audio;
@@ -440,23 +506,27 @@ ErrorInfo openWinReader(const SourceDesc& d, const Cancel& cancel, std::shared_p
             t.switchable = true;
             if (!rate) rate = MFGetAttributeUINT32(type.Get(), MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 0) * 8;
             r->audioStreams[t.id] = n;
-            if (!i.hasAudio) { i.hasAudio = true; i.audioCodec = t.codec; audioDecodes = d.remote || decodes(MFAudioFormat_PCM); }
+            if (!i.hasAudio) { i.hasAudio = true; i.audioCodec = t.codec; firstAudio = n; }
         } else {
             continue;  // subtitles and data streams are not presented by the media engine
         }
         i.bitRate += rate;
         m.tracks.push_back(std::move(t));
     }
+    if (!i.hasVideo && i.hasAudio) tryFirst(firstAudio, MFMediaType_Audio, MFAudioFormat_PCM);
     if (cancel->cancelled()) return {kCancelled, "open"};
     if (!i.hasVideo && !i.hasAudio) return {kUnsupportedCodec, "open"};
-    if (i.hasVideo ? !videoDecodes : !audioDecodes) {
+    if (FAILED(decoding) && !d.remote) {
+        if (decoder) return fromHResult(decoding, "open", kUnsupportedCodec);  // for example a profile that the decoder refuses
         // These three decoders come from the Microsoft Store; anything else has no known remedy.
         bool store = i.videoCodec == "hevc" || i.videoCodec == "av1" || i.videoCodec == "vp9";
-        return {i.hasVideo && store ? kCodecMissing : kUnsupportedCodec, "open"};
+        ErrorInfo e = fromHResult(decoding, "open", kUnsupportedCodec);
+        e.code = i.hasVideo && store ? kCodecMissing : kUnsupportedCodec;
+        return e;
     }
     m.chaptersKnown = false;  // Media Foundation does not expose chapters
     m.canReverse = m.canFastReverse = m.canSlowReverse = m.canFast = m.canSlow = false;  // the player answers these
-    if (!d.remote) readTags(d.path, m);
+    readTags(d, source->media.Get(), m);
     out = std::move(r);
     return {};
 }

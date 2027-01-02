@@ -1,0 +1,5 @@
+Video 1.0.0 on F0012102, compiled=False
+{"platform":"windows","backend":"mediafoundation","available":true,"hardwareDecode":{"h264":null,"hevc":null,"av1":null,"vp9":null,"prores":false},"missingExtensions":[],"features":{"fullscreen":true,"headless":true,"chapters":false,"trackSelection":true,"externalSubtitles":false,"drm":false}}
+90 checks, 0 failed
+PASS
+

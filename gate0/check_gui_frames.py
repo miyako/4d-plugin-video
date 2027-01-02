@@ -3,8 +3,9 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from read_frames import number, size
-d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evidence/macos/plugin/")
-if len(sys.argv) > 1: d = sys.argv[1].rstrip("/") + "/"
+windows = sys.platform == "win32"
+d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evidence/windows/plugin/" if windows else "evidence/macos/plugin/")
+if len(sys.argv) > 1: d = sys.argv[1].rstrip("/\\") + "/"
 bad = 0
 def check(name, box, test, what):
     global bad
@@ -12,7 +13,8 @@ def check(name, box, test, what):
     n, cells = number(d + name, tuple(2 * k * v for v in box))
     ok = n is not None and test(n); bad += not ok
     print("ok  " if ok else "FAIL", name, what, n if n is not None else cells)
-# The capture includes the title bar, whose height depends on the system and on Liquid Glass; the form is 560 points high.
+# Area geometry is in points, the capture in pixels at 2x. The form is 560 points high; on macOS the capture adds the title
+# bar, whose height depends on the system and on Liquid Glass. On Windows the difference is 0.
 w, h = size(d + "03-playing.png")
 T = h * 820 / w - 560
 video = (20, 26 + T, 480, 270)

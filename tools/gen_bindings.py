@@ -105,7 +105,7 @@ def main():
     files = render(d)
     files["contracts/selectors.lock.json"] = json.dumps({"status": d["status"], "selectors": now}, ensure_ascii=False, indent=1) + "\n"
     for path, text in files.items():
-        cur = open(P(path), encoding="utf-8", newline="").read() if os.path.exists(P(path)) else None
+        cur = open(P(path), encoding="utf-8").read() if os.path.exists(P(path)) else None
         if cur == text: continue
         if check: bad.append("out of date: " + path)
         elif not bad:
