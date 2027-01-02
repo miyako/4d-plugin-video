@@ -1,0 +1,78 @@
+step 1 page=1 state=0 time=0
+  capture 01-empty: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+step 2 page=1 state=1 time=0
+  event ready t=0.000 state=2 seq=1 after=668ms process=1
+step 2 page=1 state=2 time=0
+  capture 02-ready: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+  event play t=0.000 state=3 seq=2 after=116ms process=1
+step 3 page=1 state=3 time=0.5884163
+step 4 page=1 state=3 time=1.2703528
+  capture 03-playing: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+  event pause t=1.353 state=4 seq=6 after=3ms process=1
+  event seeked t=1.010 state=4 seq=7 after=109ms process=1
+step 5 page=1 state=4 time=1.01
+  capture 04-frame30: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+  form screenshot 1640x1120
+step 6 page=1 state=4 time=1.01
+  capture 05-fill: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+step 7 page=1 state=4 time=1.01
+  capture 06-actual: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1640x1120
+step 8 page=1 state=4 time=1.01
+  capture 07-stretch-resized: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1840x1000
+step 9 page=2 state=3 time=1.5615825
+step 10 page=2 state=3 time=2.2234564
+  capture 08-page2: XTB_WND_MDI foreground=1 dpi=192 video windows=3 saved 1840x1000
+  event play t=1.010 state=3 seq=8 after=3942ms process=1
+step 11 page=1 state=3 time=2.8889346
+  capture 09-page1: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1840x1000
+  focus=video
+  event pause t=2.974 state=4 seq=12 after=4681ms process=1
+step 12 page=1 state=4 time=2.9740178
+  space reached the area
+  event play t=2.989 state=3 seq=13 after=5390ms process=1
+step 13 page=1 state=3 time=3.5942251
+step 14 page=1 state=3 time=4.2714324
+  capture 10-hidden: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1840x1000
+  event fullscreenChange t=4.381 state=3 seq=16 after=25ms process=1
+step 15 page=1 state=3 time=4.9682646
+step 16 page=1 state=3 time=5.6345344
+step 17 page=1 state=3 time=6.2981167
+  capture 11-fullscreen: VIDVideoSurface foreground=1 dpi=192 video windows=4 saved 2880x1800
+  Escape to the fullscreen window
+  event fullscreenChange t=6.479 state=3 seq=23 after=2095ms process=1
+step 18 page=1 state=3 time=6.9359583
+  capture 12-after-fullscreen: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1840x1000
+  event error t=0.000 state=7 seq=25 after=2920ms process=1 code=4 Unsupported container
+step 19 page=1 state=7 time=0
+  {"code":4,"message":"Unsupported container","operation":"open","nativeDomain":"HRESULT","nativeCode":"0xC00D36C4","nativeMessage":"","generation":2}
+  capture 13-error-moved: XTB_WND_MDI foreground=1 dpi=192 video windows=4 saved 1840x1000
+  event ready t=9.500 state=2 seq=26 after=3680ms process=1
+  event play t=9.500 state=3 seq=27 after=3680ms process=1
+step 20 page=1 state=3 time=9.8299787
+  event ended t=10.000 state=6 seq=29 after=4139ms process=1
+unload
+after close: XTB_MAIN_MDI_256FA125149B7140 foreground=1 dpi=192 video windows=0
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+unload
+after 20 more: XTB_MAIN_MDI_256FA125149B7140 foreground=1 dpi=192 video windows=0
+35 checks, 0 failed
+PASS
+

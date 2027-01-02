@@ -1,8 +1,8 @@
 # State, race and cleanup evidence (Gate 2)
 
-**Status: passed with the fake backend and on macOS; Windows unverified.**
+**Status: passed with the fake backend, on macOS and on one Windows machine.**
 
-Run `core_tests` (fake clock, completions in any order) and `mac_tests` (AVFoundation). Both are part of `ctest`.
+Run `core_tests` (fake clock, completions in any order) and `mac_tests` (AVFoundation) or `win_tests` (Media Foundation). They are part of `ctest`.
 
 | Requirement | Test |
 |---|---|
@@ -37,4 +37,19 @@ seeked  t=1.010 state=4
 
 `seq` also counts the `time` events that are not shown.
 
-**Unverified:** device loss (Windows only), audio session handles by a system tool.
+## Windows
+
+`win_tests` and `gate0/evidence/windows/plugin/gui_all.txt`, on the virtual machine of [Gate 0](GATE0-HOSTING.md).
+
+| Case | Result |
+|---|---|
+| 100 open, play, close | -1 to 14 MB over the last 80 in several runs, no GDI handle left |
+| Two-second range, 20 loops | ends 20 to 40 ms after the boundary; the pause is 15 to 190 ms |
+| Lost graphics device (simulated), also during a track change | same position, track and intent |
+| Audio track change, 12 times, playing and paused | passed |
+| Window shows the frame of a paused seek, of the end and after `ended` | passed |
+
+The machine itself pauses for up to 0.2 s, which adds to the loop figures; the test measures that and allows for it. One run ended a loop 830 ms late, before the test measured pauses; it did not happen again and is not explained.
+With an audio track, the media clock of this machine runs 5 to 11 % fast; without audio it is exact. That points to the virtual sound device but was not checked on a physical computer.
+
+**Unverified:** a device that is really removed, audio session handles by a system tool.

@@ -1,4 +1,3 @@
-// NOT YET COMPILED OR RUN. See docs/GATE0-HOSTING.md.
 #include "../win/Win.h"
 #include "Host.h"
 
@@ -67,11 +66,14 @@ void poster(void* context, PA_Rect a, PA_Rect port, const std::string& name) {
     int s = int((std::min)(w, h) * 0.12), x = a.fLeft + w / 2, y = a.fTop + h / 2;
     POINT play[] = {{x - s * 4 / 5, y - s}, {x + s, y}, {x - s * 4 / 5, y + s}};
     Polygon(dc, play, 3);
-    SelectObject(dc, GetStockObject(DEFAULT_GUI_FONT));
+    // 4D's context is already scaled for the screen; a stock font would be scaled twice.
+    HFONT font = CreateFontW(-12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
+    SelectObject(dc, font);
     SetTextColor(dc, color(0x404040));
     std::wstring text = L"Video  " + wide(name);
     TextOutW(dc, a.fLeft + 6, a.fTop + 5, text.c_str(), int(text.size()));
     RestoreDC(dc, saved);
+    DeleteObject(font);
     DeleteObject(mark);
     DeleteObject(dashed);
     DeleteObject(solid);
