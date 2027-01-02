@@ -1,0 +1,49 @@
+---
+title: Events and code
+description: One event method, error codes you can act on, and a class if you prefer one.
+---
+
+import Shot from '../../../components/Shot.astro';
+
+## Two methods make a player
+
+```4d
+// Form method, On Load
+Form.video:=OBJECT Get value("video")
+$error:=VID SET EVENT METHOD(Form.video; "VideoEvent"; 0.25)
+$error:=VID SET SOURCE(Form.video; $path; New object("autoplay"; True))
+```
+
+```4d
+// Project method VideoEvent
+#DECLARE($area : Integer; $event : Text; $info : Object)
+Case of 
+	: ($event="ready")
+		Form.duration:=$info.duration
+	: ($event="time")
+		Form.position:=$info.time
+	: ($event="error")
+		Form.status:=$info.message
+End case 
+```
+
+<Shot name="events" lang="en" alt="A harbour clip beside the list of its events" caption="What the method received while a clip played, was paused and moved to 3 s." />
+
+Events wait until your code has finished, so the method may seek, load another file or even close the form.
+
+## Errors that say what to do
+
+Every command that acts returns a code. `VID Get last error` adds a message, the operation and the words of the system.
+
+## A class, if you like
+
+```4d
+$v:=cs.Video.VideoPlayer.new(OBJECT Get value("video"))
+$error:=$v.load($path)
+$error:=$v.play()
+$picture:=$v.capture()
+```
+
+The component in the repository wraps one area or one offscreen session.
+
+Next: [all 50 commands](../../docs/commands/)

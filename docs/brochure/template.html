@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{title}}</title><link rel="stylesheet" href="{{css}}"></head><body>
+
+<section class="page ink cover">
+  <img class="art" src="{{art}}/cover.jpg" alt="">
+  <div class="txt">
+    <div class="kicker"><svg viewBox="0 0 32 32"><rect x="2" y="5" width="4" height="22" rx="1" fill="#4CC9F0"/><rect x="9" y="5" width="4" height="22" rx="1" fill="#FF5A36"/><rect x="16" y="3" width="13" height="26" rx="2" fill="#FFB347"/></svg>{{title}}</div>
+    <h1>{{cover}}</h1><p class="lead">{{coversub}}</p>
+  </div>
+  <p class="now">{{short}}</p>
+</section>
+
+<section class="page">
+  <h2>{{p2h}}</h2><p class="lead" style="margin:5mm 0 8mm;max-width:150mm">{{p2a}}</p>
+  <img class="shot" src="{{shots}}-player.webp" alt=""><p class="cap">{{p2c}}</p>
+  <div class="facts">{{facts}}</div>
+  {{foot}}
+</section>
+
+<section class="page ink">
+  <div class="cols" style="align-items:end;margin-bottom:7mm"><h2>{{p3h}}</h2><p>{{p3a}}</p></div>
+  <img class="shot" src="{{shots}}-wall.webp" alt=""><p class="cap">{{p3c}}</p>
+  <div class="cols" style="align-items:end;margin:11mm 0 7mm"><h2>{{p3h2}}</h2><p>{{p3b}}</p></div>
+  <img class="shot" src="{{shots}}-modes.webp" alt=""><p class="cap">{{p3c2}}</p>
+  {{foot}}
+</section>
+
+<section class="page">
+  <div class="banner"><img src="{{art}}/frame.jpg" alt=""><h2>{{p4h}}</h2></div>
+  <div class="cols" style="margin-bottom:8mm"><p>{{p4a}}</p><p>{{p4b}}</p></div>
+  <img class="shot" src="{{shots}}-library.webp" alt=""><p class="cap">{{p4c}}</p>
+  {{foot}}
+</section>
+
+<section class="page ink">
+  <h2>{{p5h}}</h2><p class="lead" style="margin:5mm 0 8mm;max-width:150mm">{{p5a}}</p>
+  <pre>{{code_load}}</pre><pre style="margin:6mm 0 9mm">{{code_event}}</pre>
+  <img class="shot" src="{{shots}}-events.webp" alt=""><p class="cap">{{p5c}}</p>
+  <div class="cols" style="margin-top:9mm"><h3>{{p5h2}}</h3><p>{{p5b}}</p></div>
+  {{foot}}
+</section>
+
+<section class="page">
+  <h2>{{p6h}}</h2><p class="lead" style="margin-top:5mm">{{p6a}}</p>
+  <div class="cmds">{{commands}}</div>
+  {{foot}}
+</section>
+
+<section class="page">
+  <div class="banner low"><img src="{{art}}/system.jpg" alt=""><h2>{{p7h}}</h2></div>
+  <p class="lead" style="margin-bottom:9mm">{{p7a}}</p>
+  <h3>{{p7t}}</h3><table>{{formats}}</table><p class="cap">{{p7n}}</p>
+  <h3 style="margin:9mm 0 2mm">{{p7h2}}</h3><ul class="plain">{{good}}</ul>
+  {{foot}}
+</section>
+
+<section class="page ink last">
+  <h2>{{p8h}}</h2><p class="cap">{{p8d}} {{updated}}</p>
+  <ul class="status" style="margin:3mm 0 6mm">{{status}}</ul>
+  <h3>{{p8u}}</h3><ul class="untested">{{untested}}</ul>
+  <h2 style="margin:8mm 0 3mm">{{p8h2}}</h2><p class="lead" style="max-width:150mm">{{p8a}}</p>
+  <p class="lead" style="margin-top:2mm"><a href="{{github}}">{{github_short}}</a></p>
+  <p class="fine">{{p8fine}}</p>
+  {{foot}}
+</section>
+</body></html>
