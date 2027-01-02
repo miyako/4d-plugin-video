@@ -80,7 +80,8 @@ set(PLUGIN_OUT "${CMAKE_CURRENT_SOURCE_DIR}/Video-test/Plugins")
 if(APPLE)
   add_library(Video MODULE ${PLUGIN_SOURCES} src/4d/HostMac.mm ${PLUGIN_RESOURCES})
   set_source_files_properties(src/4d/HostMac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-deprecated-declarations")
-  set_source_files_properties("${SDK_DIR}/4DPluginAPI.c" PROPERTIES COMPILE_OPTIONS "-Wno-int-conversion;-Wno-multichar;-Wno-deprecated-declarations")
+  # The SDK passes PA_Variable locals to 4D with fFiller unset; 4D reads it and crashes on stack garbage. Zero them.
+  set_source_files_properties("${SDK_DIR}/4DPluginAPI.c" PROPERTIES COMPILE_OPTIONS "-Wno-int-conversion;-Wno-multichar;-Wno-deprecated-declarations;-ftrivial-auto-var-init=zero")
   set_source_files_properties(${PLUGIN_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_target_properties(Video PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION bundle
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in" MACOSX_BUNDLE_GUI_IDENTIFIER "com.4d.video"

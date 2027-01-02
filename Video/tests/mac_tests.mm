@@ -27,6 +27,7 @@ static bool pump(const std::function<bool()>& f, double limit = 8) {
 static void wait(double s) { auto e = after(s); pump([&] { return SteadyClock::now() > e; }, s + 1); }
 
 static int code(const Image& i, bool mirrored = false) {
+    if (i.pixels.empty()) return -1;
     int n = 0;
     for (int b = 0; b < 12; ++b) {
         int x = int((b + 0.5) * i.width / 12), y = i.height * 7 / 8;
@@ -287,6 +288,23 @@ TEST(play_baseline) {
     CHECK_EQ(a.take(), std::string("play pause seeked"));
     a.s->clear(); CHECK_EQ(a.s->state(), State::Empty);
     CHECK(a.ready("silent.mp4")); CHECK_EQ(a.s->duration(), 3.0);
+}
+
+// A busy system can drop a play request without an error; pausing AVPlayer behind the session's back looks the same.
+TEST(play_dropped_request) {
+    Live a;
+    CHECK(a.ready("numbered.mp4"));
+    CHECK_EQ(a.s->play(1), 0);
+    CHECK(a.until(State::Playing));
+    AVPlayer* p = avPlayerOf(a.s->player());
+    [p pause];
+    CHECK(a.until(State::Buffering, 2));
+    CHECK(a.until(State::Playing));
+    CHECK(p.rate == 1);
+    CHECK_EQ(a.s->pause(), 0);  // a wanted pause is never undone
+    wait(0.8);
+    CHECK_EQ(a.s->state(), State::Paused);
+    CHECK(p.rate == 0);
 }
 
 TEST(play_start_time_autoplay_end) {

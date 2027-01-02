@@ -4,7 +4,7 @@
 
 フォームエリアで動画と音声を再生し、フォームなしでもフレーム、タグ、トラックを読み取ります。macOS では AVFoundation、Windows では Media Foundation を使い、コーデックは同梱しません。
 
-> **現状** macOS: Apple シリコン上の 4D 21.3 でテスト済み。Windows: コードは書かれていますが、コンパイルも実行もしていません。署名済みのリリースはまだありません。
+> **現状** macOS: Apple シリコン上の 4D 21.3 と 4D 21 R5 (Liquid Glass) でテスト済み。Windows: コードは書かれていますが、コンパイルも実行もしていません。署名済みのリリースはまだありません。
 
 ## インストール
 
@@ -72,7 +72,7 @@ $error:=VID DELETE OFFSCREEN AREA($a)
 | `play`, `pause` | 時計が動き出した、止まった | |
 | `time` | 再生中、指定した間隔で発生。0 なら発生しない | |
 | `seeked` | 移動またはコマ送りが完了した | `requestedTime` |
-| `buffering` | データ待ちの開始と終了 | `active`, `bufferedEnd` |
+| `buffering` | データ待ち、または高負荷のシステムでの再生開始待ちの開始と終了 | `active`, `bufferedEnd` |
 | `stalled` | データが届かなくなった | |
 | `ended` | 終わりに達した (ループなし) | |
 | `trackChange` | 使用するトラックが変わった | `type`, `trackId` |

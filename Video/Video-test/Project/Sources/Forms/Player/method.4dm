@@ -21,8 +21,25 @@ Case of
 	: (Form event code=On Unload)
 		out("unload")
 	: (Form event code=On Timer)
-		Form.step:=Form.step+1
 		$a:=Form.video
+		// A busy machine opens and starts media late: hold the step that waits for it, for 20 s in all.
+		var $hold : Boolean
+		If ((Form.profile=Null) & Not(Bool(Form.quick)) & (Num(Form.holds)<33))
+			Case of 
+				: (Form.step=1)
+					$hold:=(VID Get state($a)=VID state loading) | (VID Get state(Form.small)#VID state playing)
+				: (Form.step=2)
+					$hold:=(VID Get state($a)#VID state playing)
+				: (Form.step=9)
+					$hold:=(VID Get state(Form.second)#VID state playing)
+			End case 
+		End if 
+		If ($hold)
+			Form.holds:=Num(Form.holds)+1
+			out("hold "+String(Form.holds)+" after step "+String(Form.step))
+			return 
+		End if 
+		Form.step:=Form.step+1
 		Case of 
 			: (Form.profile#Null)
 				out("profile "+String(Form.step*5)+" s: time="+String(VID Get time($a))+" state="+String(VID Get state($a)))

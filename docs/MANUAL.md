@@ -4,7 +4,7 @@ English | [日本語](MANUAL.ja.md) | [Command reference](COMMANDS.md)
 
 Plays video and audio in a form area and reads frames, tags and tracks without a form. It uses AVFoundation on macOS and Media Foundation on Windows, and ships no codecs.
 
-> **Status.** macOS: tested with 4D 21.3 on Apple silicon. Windows: the code is written but has never been compiled or run. There is no signed release yet.
+> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: the code is written but has never been compiled or run. There is no signed release yet.
 
 ## Install
 
@@ -72,7 +72,7 @@ This works in preemptive workers. Always delete the token, also after an error.
 | `play`, `pause` | The clock starts or stops | |
 | `time` | While playing, at the interval you gave; none when it is 0 | |
 | `seeked` | A seek or step finished | `requestedTime` |
-| `buffering` | Waiting for data starts or ends | `active`, `bufferedEnd` |
+| `buffering` | Waiting for data, or for a busy system to start playback, starts or ends | `active`, `bufferedEnd` |
 | `stalled` | Data stopped arriving | |
 | `ended` | The end, without loop | |
 | `trackChange` | Another track is in use | `type`, `trackId` |

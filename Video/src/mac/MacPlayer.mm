@@ -7,6 +7,9 @@
     std::shared_ptr<vid::MacReader> reader;
     uint64_t gen;
     BOOL opened, wanted;
+    float wantedRate;
+    int refusals;        // times in a row that the system dropped a play request
+    uint64_t playing;    // identifies the latest play or pause request
 }
 @property(nonatomic, strong) AVPlayer* player;
 @property(nonatomic, strong) AVPlayerItem* item;
@@ -69,6 +72,8 @@ static void* kTimeControl = &kTimeControl;
     self.lastPixels = nil;
     reader.reset();
     opened = wanted = NO;
+    refusals = 0;
+    ++playing;
 }
 
 - (void)observeValueForKeyPath:(NSString*)path ofObject:(id)object change:(NSDictionary*)change context:(void*)context {
@@ -111,11 +116,33 @@ static void* kTimeControl = &kTimeControl;
     switch (self.player.timeControlStatus) {
         case AVPlayerTimeControlStatusPlaying:
             // AVPlayer reports "playing" a few hundred milliseconds before its clock starts.
-            if (self.timebase && CMTimebaseGetRate((__bridge CMTimebaseRef)self.timebase) != 0) s->onAdvancing(gen);
+            if (self.timebase && CMTimebaseGetRate((__bridge CMTimebaseRef)self.timebase) != 0) { refusals = 0; s->onAdvancing(gen); }
             break;
         case AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate: s->onWaiting(gen); break;
-        default: break;
+        default: [self playDropped]; break;
     }
+}
+
+// On a busy Mac, AVPlayer can go back to "paused" a few seconds after a play request: no error, no reason, and it never
+// starts by itself. Ask again with growing delays, then report a failure. The same status is seen for a moment at the
+// end of the item; that notification ends "wanted" before the first delay is over.
+- (void)playDropped {
+    uint64_t g = gen, request = playing;
+    float rate = wantedRate;
+    int tries = refusals;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, int64_t(0.25 * (1 << std::min(tries, 5)) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (g != self->gen || request != self->playing || !self->wanted || tries != self->refusals) return;
+        if (!self.item || self.player.timeControlStatus != AVPlayerTimeControlStatusPaused) return;
+        auto s = self->sink.lock();
+        if (!s) return;
+        if (++self->refusals > 5) {
+            self->wanted = NO;
+            s->onFailed(g, ErrorInfo(kBackend, "playback"));
+            return;
+        }
+        s->onWaiting(g);
+        self.player.rate = rate;
+    });
 }
 
 - (void)reachedEnd:(NSNotification*)n {
@@ -148,12 +175,16 @@ static void* kTimeControl = &kTimeControl;
 - (void)play:(double)rate {
     if (!self.item) return;
     wanted = YES;
-    self.player.rate = float(rate);
+    wantedRate = float(rate);
+    refusals = 0;
+    ++playing;
+    self.player.rate = wantedRate;
     dispatch_async(dispatch_get_main_queue(), ^{ if (self.item) [self clockChanged]; });
 }
 
 - (void)pausePlayer {
     wanted = NO;
+    ++playing;
     [self.player pause];
 }
 
