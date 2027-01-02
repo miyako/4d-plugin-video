@@ -1,0 +1,126 @@
+{
+ "name": "VideoProbe",
+ "id": 28499,
+ "commands": [
+  {
+   "theme": "",
+   "syntax": "%VideoProbe",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Long(&L):L",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Real 8R(&8):R",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Real 88(&8):8",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Real RR(&R):R",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Bool BB(&B):B",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Bool LL(&L):L",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Text(&T):T",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Object in(&J):T",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Object out():J",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Collection out():C",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Picture out():P",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Args(&L;&8;&L;&L;&T;&J):T",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE SET METHOD(&L;&T):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE SET TRACE(&T):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE Views(&L):T",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE LOAD(&L;&T):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE CAPTURE(&L;&T):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE SET VISIBLE(&L;&L):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE State(&L):T",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE SET FULLSCREEN(&L;&L):L",
+   "threadSafe": false
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE VarY(&L;&Y):T",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE VarX(&L;&X):T",
+   "threadSafe": true
+  },
+  {
+   "theme": "VideoProbe",
+   "syntax": "VPROBE CAPTURE WINDOW(&L;&T):T",
+   "threadSafe": true
+  }
+ ]
+}

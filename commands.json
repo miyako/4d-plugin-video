@@ -1,0 +1,1443 @@
+{
+ "schema": 1,
+ "status": "provisional",
+ "statusNote": "Selectors freeze only when Gate 0 passes on macOS and Windows.",
+ "plugin": {
+  "name": "Video",
+  "id": 28410
+ },
+ "area": {
+  "name": "Video",
+  "selector": 1,
+  "threadSafe": false
+ },
+ "types": {
+  "I": {
+   "param": "&L",
+   "return": "L",
+   "en": "Integer",
+   "ja": "整数"
+  },
+  "R": {
+   "param": "&8",
+   "return": "8",
+   "en": "Real",
+   "ja": "実数"
+  },
+  "B": {
+   "param": "&B",
+   "return": "L",
+   "en": "Boolean",
+   "ja": "ブール",
+   "note": "4D 21.3 types a :B plug-in result as Real, so Boolean getters return Integer 0 or 1."
+  },
+  "T": {
+   "param": "&T",
+   "return": "T",
+   "en": "Text",
+   "ja": "テキスト"
+  },
+  "O": {
+   "param": "&J",
+   "return": "J",
+   "en": "Object",
+   "ja": "オブジェクト"
+  },
+  "C": {
+   "param": "&C",
+   "return": "C",
+   "en": "Collection",
+   "ja": "コレクション"
+  },
+  "P": {
+   "param": "&P",
+   "return": "P",
+   "en": "Picture",
+   "ja": "ピクチャー"
+  },
+  "E": {
+   "param": null,
+   "return": "L",
+   "en": "Integer status",
+   "ja": "ステータス (整数)"
+  }
+ },
+ "omittedArguments": "4D passes 0 or an empty value for an omitted plug-in argument and no supported token reveals the omission, so omitted and 0 always mean the same.",
+ "commands": [
+  {
+   "name": "VID New offscreen area",
+   "selector": 2,
+   "theme": "Source",
+   "params": [],
+   "returns": "I",
+   "scope": "none",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "Create a silent offscreen session and return its token; 0 on failure.",
+    "ja": "無音のオフスクリーンセッションを作成し、トークンを返します。失敗時は 0。"
+   }
+  },
+  {
+   "name": "VID DELETE OFFSCREEN AREA",
+   "selector": 3,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "offscreen",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Cancel work and invalidate an offscreen token. A second call returns 1.",
+    "ja": "処理を取り消し、オフスクリーントークンを無効にします。2 回目の呼び出しは 1 を返します。"
+   }
+  },
+  {
+   "name": "VID SET SOURCE",
+   "selector": 4,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "source",
+     "type": "T",
+     "optional": false
+    },
+    {
+     "name": "options",
+     "type": "O",
+     "optional": true
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "offscreen",
+   "threadSafe": true,
+   "summary": {
+    "en": "Validate, replace, then open a local path or an HTTP(S) URL. On a form, 0 means accepted; offscreen waits by default.",
+    "ja": "ローカルパスまたは HTTP(S) URL を検証し、置き換えて開きます。フォームでは 0 は受理を意味し、オフスクリーンは既定で完了を待ちます。"
+   }
+  },
+  {
+   "name": "VID CLEAR",
+   "selector": 5,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Cancel and unload the media; settings and subscription are kept.",
+    "ja": "メディアを取り消して解放します。設定とイベント登録は保持されます。"
+   }
+  },
+  {
+   "name": "VID Get source",
+   "selector": 6,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "T",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": "",
+   "summary": {
+    "en": "The accepted input exactly as given; empty after clear. Treat it as sensitive.",
+    "ja": "受理した入力をそのまま返します。クリア後は空です。機密情報として扱ってください。"
+   }
+  },
+  {
+   "name": "VID Probe file",
+   "selector": 7,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "source",
+     "type": "T",
+     "optional": false
+    },
+    {
+     "name": "options",
+     "type": "O",
+     "optional": true
+    }
+   ],
+   "returns": "O",
+   "scope": "none",
+   "blocking": "yes",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "Synchronous MediaInfo without an area. Parsing is not proof of playback.",
+    "ja": "エリアを使わずに MediaInfo を同期取得します。解析できても再生できるとは限りません。"
+   }
+  },
+  {
+   "name": "VID Get media info",
+   "selector": 8,
+   "theme": "Source",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "O",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "MediaInfo snapshot for the current tracks.",
+    "ja": "現在のトラックの MediaInfo スナップショット。"
+   }
+  },
+  {
+   "name": "VID Get capabilities",
+   "selector": 9,
+   "theme": "Source",
+   "params": [],
+   "returns": "O",
+   "scope": "none",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "Facts about the running platform and backend; not a codec guarantee.",
+    "ja": "実行中のプラットフォームとバックエンドの情報。コーデックの保証ではありません。"
+   }
+  },
+  {
+   "name": "VID Get version",
+   "selector": 10,
+   "theme": "Source",
+   "params": [],
+   "returns": "T",
+   "scope": "none",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": "",
+   "summary": {
+    "en": "The plug-in version.",
+    "ja": "プラグインのバージョン。"
+   }
+  },
+  {
+   "name": "VID PLAY",
+   "selector": 11,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "rate",
+     "type": "R",
+     "optional": true
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Start or resume. Omit the rate (or pass 0) for the remembered speed.",
+    "ja": "再生を開始または再開します。速度を省略 (または 0) すると記憶した速度を使います。"
+   }
+  },
+  {
+   "name": "VID PAUSE",
+   "selector": 12,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Hold the current position and remember the speed.",
+    "ja": "現在位置で停止し、速度を記憶します。"
+   }
+  },
+  {
+   "name": "VID STOP",
+   "selector": 13,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Pause and return to the start of the range, or to 0.",
+    "ja": "一時停止し、範囲の先頭または 0 に戻ります。"
+   }
+  },
+  {
+   "name": "VID SEEK",
+   "selector": 14,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "seconds",
+     "type": "R",
+     "optional": false
+    },
+    {
+     "name": "tolerance",
+     "type": "R",
+     "optional": true
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Go to an absolute time. Tolerance 0 (or omitted) is exact; a larger value is faster.",
+    "ja": "絶対時刻へ移動します。許容誤差 0 (または省略) は正確な位置、大きい値ほど高速です。"
+   }
+  },
+  {
+   "name": "VID Get time",
+   "selector": 15,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "R",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "Last confirmed media time in seconds.",
+    "ja": "最後に確定したメディア時刻 (秒)。"
+   }
+  },
+  {
+   "name": "VID Get duration",
+   "selector": 16,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "R",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": -1,
+   "summary": {
+    "en": "Full duration in seconds, -1 if unknown or live.",
+    "ja": "全体の長さ (秒)。不明またはライブの場合は -1。"
+   }
+  },
+  {
+   "name": "VID STEP FRAME",
+   "selector": 17,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "frames",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "yes",
+   "threadSafe": true,
+   "summary": {
+    "en": "Pause and move by a signed, nonzero number of presentation samples.",
+    "ja": "一時停止し、符号付き (0 以外) の表示サンプル数だけ移動します。"
+   }
+  },
+  {
+   "name": "VID SET RATE",
+   "selector": 18,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "rate",
+     "type": "R",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "0 pauses. Another value becomes the remembered speed and applies at once while playing.",
+    "ja": "0 は一時停止。その他の値は速度として記憶され、再生中はすぐに適用されます。"
+   }
+  },
+  {
+   "name": "VID Get rate",
+   "selector": 19,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "R",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "The rate at which the clock is advancing; 0 when it is not.",
+    "ja": "クロックが実際に進んでいる速度。進んでいなければ 0。"
+   }
+  },
+  {
+   "name": "VID SET LOOP",
+   "selector": 20,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "loop",
+     "type": "B",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Repeat the range, or the whole item.",
+    "ja": "範囲または全体を繰り返します。"
+   }
+  },
+  {
+   "name": "VID Get loop",
+   "selector": 21,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "B",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "1 if looping, otherwise 0.",
+    "ja": "ループ中は 1、それ以外は 0。"
+   }
+  },
+  {
+   "name": "VID SET RANGE",
+   "selector": 22,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "start",
+     "type": "R",
+     "optional": false
+    },
+    {
+     "name": "end",
+     "type": "R",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Restrict playback to [start, end); moves to start when outside.",
+    "ja": "再生を [start, end) に制限します。範囲外なら start へ移動します。"
+   }
+  },
+  {
+   "name": "VID CLEAR RANGE",
+   "selector": 23,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Restore the full timeline without moving.",
+    "ja": "位置を変えずに範囲を解除します。"
+   }
+  },
+  {
+   "name": "VID Get state",
+   "selector": 24,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "I",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": -1,
+   "summary": {
+    "en": "A VID state constant, -1 for an invalid token.",
+    "ja": "VID state 定数。無効なトークンは -1。"
+   }
+  },
+  {
+   "name": "VID Get buffered end",
+   "selector": 25,
+   "theme": "Transport",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "R",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": -1,
+   "summary": {
+    "en": "End of the loaded interval that contains the current time; -1 if unknown.",
+    "ja": "現在時刻を含む読み込み済み区間の終わり。不明なら -1。"
+   }
+  },
+  {
+   "name": "VID SET VOLUME",
+   "selector": 26,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "volume",
+     "type": "R",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Linear player gain from 0 to 1; never the system volume.",
+    "ja": "プレーヤーの音量 (0～1、線形)。システム音量は変更しません。"
+   }
+  },
+  {
+   "name": "VID Get volume",
+   "selector": 27,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "R",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "The stored gain, even while muted.",
+    "ja": "保存されている音量 (ミュート中も同じ)。"
+   }
+  },
+  {
+   "name": "VID SET MUTED",
+   "selector": 28,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "muted",
+     "type": "B",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Mute independently of the gain.",
+    "ja": "音量とは独立してミュートします。"
+   }
+  },
+  {
+   "name": "VID Get muted",
+   "selector": 29,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "B",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "1 if muted, otherwise 0.",
+    "ja": "ミュート中は 1、それ以外は 0。"
+   }
+  },
+  {
+   "name": "VID SET DISPLAY MODE",
+   "selector": 30,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "mode",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Apply a VID display constant without reloading.",
+    "ja": "再読み込みせずに VID display 定数を適用します。"
+   }
+  },
+  {
+   "name": "VID Get display mode",
+   "selector": 31,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "I",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "The current display mode.",
+    "ja": "現在の表示モード。"
+   }
+  },
+  {
+   "name": "VID SET BACKGROUND COLOR",
+   "selector": 32,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "color",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "0x00RRGGBB, no alpha.",
+    "ja": "0x00RRGGBB (アルファなし)。"
+   }
+  },
+  {
+   "name": "VID SET FULLSCREEN",
+   "selector": 33,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "fullscreen",
+     "type": "B",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Request the transition; fullscreenChange confirms it.",
+    "ja": "切り替えを要求します。確定は fullscreenChange で通知されます。"
+   }
+  },
+  {
+   "name": "VID Get fullscreen",
+   "selector": 34,
+   "theme": "Audio and display",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "B",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "1 when fullscreen is confirmed, otherwise 0.",
+    "ja": "フルスクリーンが確定していれば 1、それ以外は 0。"
+   }
+  },
+  {
+   "name": "VID Get tracks",
+   "selector": 35,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "C",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": [],
+   "summary": {
+    "en": "Track objects in native order.",
+    "ja": "ネイティブ順のトラックオブジェクト。"
+   }
+  },
+  {
+   "name": "VID SELECT TRACK",
+   "selector": 36,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "type",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "trackId",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Select an existing track of that type; -1 disables subtitles only.",
+    "ja": "指定した種類の既存トラックを選択します。-1 は字幕の無効化のみ。"
+   }
+  },
+  {
+   "name": "VID Get selected track",
+   "selector": 37,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "type",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "I",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": -1,
+   "summary": {
+    "en": "Selected track ID, -1 if none.",
+    "ja": "選択中のトラック ID。なければ -1。"
+   }
+  },
+  {
+   "name": "VID SET SUBTITLES VISIBLE",
+   "selector": 38,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "visible",
+     "type": "B",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Show or hide subtitles without forgetting the selection.",
+    "ja": "選択を保持したまま字幕の表示を切り替えます。"
+   }
+  },
+  {
+   "name": "VID Get subtitles visible",
+   "selector": 39,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "B",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": 0,
+   "summary": {
+    "en": "1 if subtitles are enabled, otherwise 0.",
+    "ja": "字幕が有効なら 1、それ以外は 0。"
+   }
+  },
+  {
+   "name": "VID Get chapters",
+   "selector": 40,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "C",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": [],
+   "summary": {
+    "en": "Chronological chapters; empty if absent.",
+    "ja": "時系列のチャプター。なければ空。"
+   }
+  },
+  {
+   "name": "VID SEEK TO CHAPTER",
+   "selector": 41,
+   "theme": "Tracks",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "index",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Go to the start of a chapter (one-based).",
+    "ja": "チャプター (1 から始まる番号) の先頭へ移動します。"
+   }
+  },
+  {
+   "name": "VID Get tags",
+   "selector": 42,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "O",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "Cached Tags snapshot.",
+    "ja": "キャッシュされた Tags スナップショット。"
+   }
+  },
+  {
+   "name": "VID Get file tags",
+   "selector": 43,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "source",
+     "type": "T",
+     "optional": false
+    }
+   ],
+   "returns": "O",
+   "scope": "none",
+   "blocking": "yes",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "Synchronous Tags without a player.",
+    "ja": "プレーヤーなしで Tags を同期取得します。"
+   }
+  },
+  {
+   "name": "VID Get artwork",
+   "selector": 44,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "P",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": "empty picture",
+   "summary": {
+    "en": "Front cover, else the first embedded image; empty picture if none.",
+    "ja": "表紙、なければ最初の埋め込み画像。ない場合は空のピクチャー。"
+   }
+  },
+  {
+   "name": "VID Get picture",
+   "selector": 45,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "time",
+     "type": "R",
+     "optional": true
+    },
+    {
+     "name": "width",
+     "type": "I",
+     "optional": true
+    },
+    {
+     "name": "height",
+     "type": "I",
+     "optional": true
+    }
+   ],
+   "returns": "P",
+   "scope": "any",
+   "blocking": "yes",
+   "threadSafe": true,
+   "onFailure": "empty picture",
+   "summary": {
+    "en": "The frame at a time. Pass VID current time (-1) for the frame on screen or at the offscreen cursor.",
+    "ja": "指定時刻のフレーム。表示中またはオフスクリーンカーソル位置のフレームは VID current time (-1) を渡します。"
+   }
+  },
+  {
+   "name": "VID Get file picture",
+   "selector": 46,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "source",
+     "type": "T",
+     "optional": false
+    },
+    {
+     "name": "time",
+     "type": "R",
+     "optional": false
+    },
+    {
+     "name": "width",
+     "type": "I",
+     "optional": true
+    },
+    {
+     "name": "height",
+     "type": "I",
+     "optional": true
+    }
+   ],
+   "returns": "P",
+   "scope": "none",
+   "blocking": "yes",
+   "threadSafe": true,
+   "onFailure": "empty picture",
+   "summary": {
+    "en": "One-shot frame extraction from the default video track.",
+    "ja": "既定のビデオトラックからフレームを 1 回だけ抽出します。"
+   }
+  },
+  {
+   "name": "VID CAPTURE TO FILE",
+   "selector": 47,
+   "theme": "Metadata and images",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "path",
+     "type": "T",
+     "optional": false
+    },
+    {
+     "name": "time",
+     "type": "R",
+     "optional": false
+    },
+    {
+     "name": "format",
+     "type": "T",
+     "optional": false
+    }
+   ],
+   "returns": "E",
+   "scope": "any",
+   "blocking": "yes",
+   "threadSafe": true,
+   "summary": {
+    "en": "Write a full-size still as png or jpeg. Never replaces a file.",
+    "ja": "原寸の静止画を png または jpeg で書き出します。既存ファイルは置き換えません。"
+   }
+  },
+  {
+   "name": "VID SET EVENT METHOD",
+   "selector": 48,
+   "theme": "Notifications",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    },
+    {
+     "name": "methodName",
+     "type": "T",
+     "optional": false
+    },
+    {
+     "name": "timeInterval",
+     "type": "R",
+     "optional": true
+    }
+   ],
+   "returns": "E",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "summary": {
+    "en": "Subscribe the form; an empty name removes. Interval 0 (or omitted) sends no time events.",
+    "ja": "イベントメソッドを登録します。空の名前で解除。間隔 0 (または省略) は time イベントを送りません。"
+   }
+  },
+  {
+   "name": "VID Get event method",
+   "selector": 49,
+   "theme": "Notifications",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "T",
+   "scope": "form",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": "",
+   "summary": {
+    "en": "The registered method name or empty.",
+    "ja": "登録済みのメソッド名、または空。"
+   }
+  },
+  {
+   "name": "VID Get last error",
+   "selector": 50,
+   "theme": "Notifications",
+   "params": [
+    {
+     "name": "area",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "O",
+   "scope": "any",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": {},
+   "summary": {
+    "en": "Error snapshot; 0 means the last call in this 4D process.",
+    "ja": "エラーのスナップショット。0 は現在の 4D プロセスで最後の呼び出しを表します。"
+   }
+  },
+  {
+   "name": "VID Get error text",
+   "selector": 51,
+   "theme": "Notifications",
+   "params": [
+    {
+     "name": "code",
+     "type": "I",
+     "optional": false
+    }
+   ],
+   "returns": "T",
+   "scope": "none",
+   "blocking": "no",
+   "threadSafe": true,
+   "onFailure": "",
+   "summary": {
+    "en": "Stable description of an error code.",
+    "ja": "エラーコードの説明。"
+   }
+  }
+ ],
+ "constants": {
+  "VID state": [
+   {
+    "name": "VID state empty",
+    "value": 0
+   },
+   {
+    "name": "VID state loading",
+    "value": 1
+   },
+   {
+    "name": "VID state ready",
+    "value": 2
+   },
+   {
+    "name": "VID state playing",
+    "value": 3
+   },
+   {
+    "name": "VID state paused",
+    "value": 4
+   },
+   {
+    "name": "VID state buffering",
+    "value": 5
+   },
+   {
+    "name": "VID state ended",
+    "value": 6
+   },
+   {
+    "name": "VID state error",
+    "value": 7
+   }
+  ],
+  "VID display": [
+   {
+    "name": "VID display fit",
+    "value": 0
+   },
+   {
+    "name": "VID display fill",
+    "value": 1
+   },
+   {
+    "name": "VID display stretch",
+    "value": 2
+   },
+   {
+    "name": "VID display actual size",
+    "value": 3
+   }
+  ],
+  "VID track": [
+   {
+    "name": "VID track video",
+    "value": 1
+   },
+   {
+    "name": "VID track audio",
+    "value": 2
+   },
+   {
+    "name": "VID track subtitle",
+    "value": 3
+   }
+  ],
+  "VID time": [
+   {
+    "name": "VID current time",
+    "value": -1
+   }
+  ],
+  "VID errors": [
+   {
+    "name": "VID err ok",
+    "value": 0
+   },
+   {
+    "name": "VID err invalid area",
+    "value": 1
+   },
+   {
+    "name": "VID err invalid parameter",
+    "value": 2
+   },
+   {
+    "name": "VID err file not found",
+    "value": 3
+   },
+   {
+    "name": "VID err unsupported container",
+    "value": 4
+   },
+   {
+    "name": "VID err unsupported codec",
+    "value": 5
+   },
+   {
+    "name": "VID err codec missing",
+    "value": 6
+   },
+   {
+    "name": "VID err not ready",
+    "value": 7
+   },
+   {
+    "name": "VID err out of range",
+    "value": 8
+   },
+   {
+    "name": "VID err capture failed",
+    "value": 9
+   },
+   {
+    "name": "VID err backend",
+    "value": 10
+   },
+   {
+    "name": "VID err unsupported",
+    "value": 11
+   },
+   {
+    "name": "VID err timeout",
+    "value": 12
+   },
+   {
+    "name": "VID err io",
+    "value": 13
+   },
+   {
+    "name": "VID err resource limit",
+    "value": 14
+   },
+   {
+    "name": "VID err cancelled",
+    "value": 15
+   }
+  ]
+ },
+ "events": {
+  "ready": [],
+  "play": [],
+  "pause": [],
+  "ended": [],
+  "time": [],
+  "seeked": [
+   "requestedTime"
+  ],
+  "buffering": [
+   "active",
+   "bufferedEnd"
+  ],
+  "stalled": [],
+  "trackChange": [
+   "type",
+   "trackId"
+  ],
+  "fullscreenChange": [
+   "fullscreen"
+  ],
+  "dropFile": [
+   "path"
+  ],
+  "error": [
+   "code",
+   "message",
+   "operation",
+   "nativeDomain",
+   "nativeCode",
+   "nativeMessage",
+   "fatal"
+  ]
+ },
+ "eventFields": [
+  "generation",
+  "sequence",
+  "state",
+  "time",
+  "duration"
+ ],
+ "properties": {
+  "version": 1,
+  "autoplay": false,
+  "loop": false,
+  "muted": false,
+  "volume": 1,
+  "displayMode": 0,
+  "backgroundColor": 0,
+  "keyboardControl": false,
+  "acceptFileDrop": false
+ },
+ "sourceOptions": {
+  "autoplay": "B",
+  "loop": "B",
+  "muted": "B",
+  "volume": "R",
+  "rate": "R",
+  "startTime": "R",
+  "wait": "B",
+  "timeout": "R"
+ },
+ "probeOptions": {
+  "timeout": "R"
+ }
+}

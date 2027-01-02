@@ -1,0 +1,524 @@
+{
+ "$4d": {
+  "version": "1",
+  "kind": "form"
+ },
+ "windowTitle": "Video sample",
+ "windowSizingX": "variable",
+ "windowSizingY": "variable",
+ "windowMinWidth": 792,
+ "windowMinHeight": 576,
+ "windowMaxWidth": 32767,
+ "windowMaxHeight": 32767,
+ "width": 792,
+ "height": 576,
+ "rightMargin": 0,
+ "bottomMargin": 0,
+ "events": [
+  "onLoad",
+  "onUnload",
+  "onTimer",
+  "onClick",
+  "onDataChange",
+  "onDoubleClick"
+ ],
+ "method": "method.4dm",
+ "pages": [
+  null,
+  {
+   "objects": {
+    "sourceLabel": {
+     "type": "text",
+     "text": "Source",
+     "left": 12,
+     "top": 14,
+     "width": 50,
+     "height": 17
+    },
+    "source": {
+     "type": "input",
+     "left": 64,
+     "top": 13,
+     "width": 560,
+     "height": 18,
+     "dataSource": "Form.source",
+     "enterable": true,
+     "sizingX": "grow",
+     "placeholder": "File path, or http(s) URL"
+    },
+    "load": {
+     "type": "button",
+     "text": "Load",
+     "left": 634,
+     "top": 10,
+     "width": 70,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "fixed",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Load",
+     "sizingX": "move"
+    },
+    "open": {
+     "type": "button",
+     "text": "Open…",
+     "left": 710,
+     "top": 10,
+     "width": 70,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "fixed",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Open…",
+     "sizingX": "move"
+    },
+    "video": {
+     "type": "plugin",
+     "pluginAreaKind": "%Video",
+     "left": 12,
+     "top": 44,
+     "width": 640,
+     "height": 360,
+     "sizingX": "grow",
+     "sizingY": "grow",
+     "focusable": true,
+     "customProperties": {
+      "keyboardControl": true,
+      "acceptFileDrop": true,
+      "volume": 0.6
+     },
+     "events": [
+      "onPluginArea"
+     ]
+    },
+    "scrubber": {
+     "type": "ruler",
+     "left": 12,
+     "top": 410,
+     "width": 510,
+     "height": 24,
+     "min": 0,
+     "max": 1000,
+     "step": 1,
+     "showGraduations": false,
+     "labelsPlacement": "none",
+     "continuousExecution": true,
+     "dataSource": "Form.scrubber",
+     "dataSourceTypeHint": "number",
+     "sizingX": "grow",
+     "sizingY": "move",
+     "focusable": true,
+     "events": [
+      "onDataChange"
+     ],
+     "tooltip": "Position"
+    },
+    "clock": {
+     "type": "input",
+     "left": 530,
+     "top": 412,
+     "width": 122,
+     "height": 18,
+     "dataSource": "Form.clock",
+     "enterable": false,
+     "focusable": false,
+     "borderStyle": "none",
+     "fill": "transparent",
+     "textAlign": "right",
+     "sizingX": "move",
+     "sizingY": "move"
+    },
+    "stepBack": {
+     "type": "button",
+     "text": "◀ Frame",
+     "left": 12,
+     "top": 440,
+     "width": 74,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "One frame back"
+    },
+    "play": {
+     "type": "button",
+     "text": "Play",
+     "left": 90,
+     "top": 440,
+     "width": 64,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Play or pause"
+    },
+    "stepForward": {
+     "type": "button",
+     "text": "Frame ▶",
+     "left": 158,
+     "top": 440,
+     "width": 74,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "One frame forward"
+    },
+    "stop": {
+     "type": "button",
+     "text": "Stop",
+     "left": 236,
+     "top": 440,
+     "width": 56,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Stop and go to the start"
+    },
+    "markA": {
+     "type": "button",
+     "text": "A",
+     "left": 296,
+     "top": 440,
+     "width": 34,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Set the start of the range here"
+    },
+    "markB": {
+     "type": "button",
+     "text": "B",
+     "left": 334,
+     "top": 440,
+     "width": 34,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Set the end of the range here"
+    },
+    "clearRange": {
+     "type": "button",
+     "text": "Clear A–B",
+     "left": 372,
+     "top": 440,
+     "width": 76,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Play the whole media"
+    },
+    "loop": {
+     "type": "checkbox",
+     "text": "Loop",
+     "left": 456,
+     "top": 442,
+     "width": 58,
+     "height": 20,
+     "dataSource": "Form.loop",
+     "dataSourceTypeHint": "boolean",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ]
+    },
+    "muted": {
+     "type": "checkbox",
+     "text": "Mute",
+     "left": 516,
+     "top": 442,
+     "width": 58,
+     "height": 20,
+     "dataSource": "Form.muted",
+     "dataSourceTypeHint": "boolean",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ]
+    },
+    "speedLabel": {
+     "type": "text",
+     "text": "Speed",
+     "left": 12,
+     "top": 476,
+     "width": 44,
+     "height": 17,
+     "sizingY": "move"
+    },
+    "speeds": {
+     "type": "dropdown",
+     "left": 56,
+     "top": 474,
+     "width": 78,
+     "height": 22,
+     "dataSource": "Form.speeds",
+     "dataSourceTypeHint": "object",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onDataChange"
+     ]
+    },
+    "viewLabel": {
+     "type": "text",
+     "text": "Display",
+     "left": 144,
+     "top": 476,
+     "width": 50,
+     "height": 17,
+     "sizingY": "move"
+    },
+    "displays": {
+     "type": "dropdown",
+     "left": 196,
+     "top": 474,
+     "width": 100,
+     "height": 22,
+     "dataSource": "Form.displays",
+     "dataSourceTypeHint": "object",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onDataChange"
+     ]
+    },
+    "audioLabel": {
+     "type": "text",
+     "text": "Audio",
+     "left": 306,
+     "top": 476,
+     "width": 42,
+     "height": 17,
+     "sizingY": "move"
+    },
+    "audios": {
+     "type": "dropdown",
+     "left": 348,
+     "top": 474,
+     "width": 120,
+     "height": 22,
+     "dataSource": "Form.audios",
+     "dataSourceTypeHint": "object",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onDataChange"
+     ]
+    },
+    "textLabel": {
+     "type": "text",
+     "text": "Subtitles",
+     "left": 476,
+     "top": 476,
+     "width": 58,
+     "height": 17,
+     "sizingY": "move"
+    },
+    "subtitles": {
+     "type": "dropdown",
+     "left": 536,
+     "top": 474,
+     "width": 116,
+     "height": 22,
+     "dataSource": "Form.subtitles",
+     "dataSourceTypeHint": "object",
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onDataChange"
+     ]
+    },
+    "volumeLabel": {
+     "type": "text",
+     "text": "Volume",
+     "left": 12,
+     "top": 506,
+     "width": 50,
+     "height": 17,
+     "sizingY": "move"
+    },
+    "volume": {
+     "type": "ruler",
+     "left": 64,
+     "top": 504,
+     "width": 150,
+     "height": 22,
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "showGraduations": false,
+     "labelsPlacement": "none",
+     "continuousExecution": true,
+     "dataSource": "Form.volume",
+     "dataSourceTypeHint": "number",
+     "sizingY": "move",
+     "focusable": true,
+     "events": [
+      "onDataChange"
+     ],
+     "tooltip": "Volume"
+    },
+    "fullscreen": {
+     "type": "button",
+     "text": "Fullscreen",
+     "left": 224,
+     "top": 504,
+     "width": 90,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Fill the screen; Escape leaves"
+    },
+    "save": {
+     "type": "button",
+     "text": "Save still…",
+     "left": 320,
+     "top": 504,
+     "width": 96,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Save the current frame"
+    },
+    "thumbs": {
+     "type": "button",
+     "text": "Thumbnails…",
+     "left": 422,
+     "top": 504,
+     "width": 110,
+     "height": 24,
+     "focusable": true,
+     "sizingY": "move",
+     "events": [
+      "onClick"
+     ],
+     "tooltip": "Save ten evenly spaced frames in a folder"
+    },
+    "status": {
+     "type": "input",
+     "left": 12,
+     "top": 534,
+     "width": 768,
+     "height": 34,
+     "dataSource": "Form.status",
+     "enterable": false,
+     "focusable": false,
+     "borderStyle": "none",
+     "fill": "transparent",
+     "multiline": "yes",
+     "sizingX": "grow",
+     "sizingY": "move"
+    },
+    "artwork": {
+     "type": "input",
+     "left": 664,
+     "top": 44,
+     "width": 116,
+     "height": 116,
+     "dataSource": "Form.artwork",
+     "dataSourceTypeHint": "picture",
+     "enterable": false,
+     "focusable": false,
+     "pictureFormat": "proportionalCenter",
+     "sizingX": "move"
+    },
+    "tagsLabel": {
+     "type": "text",
+     "text": "Tags",
+     "left": 664,
+     "top": 166,
+     "width": 100,
+     "height": 17,
+     "sizingX": "move"
+    },
+    "tags": {
+     "type": "input",
+     "left": 664,
+     "top": 184,
+     "width": 101,
+     "height": 100,
+     "dataSource": "Form.tags",
+     "enterable": false,
+     "multiline": "yes",
+     "scrollbarVertical": "automatic",
+     "sizingX": "move"
+    },
+    "chaptersLabel": {
+     "type": "text",
+     "text": "Chapters",
+     "left": 664,
+     "top": 290,
+     "width": 100,
+     "height": 17,
+     "sizingX": "move"
+    },
+    "chapters": {
+     "type": "listbox",
+     "left": 664,
+     "top": 308,
+     "width": 116,
+     "height": 190,
+     "listboxType": "collection",
+     "dataSource": "Form.chapters",
+     "currentItemSource": "Form.chapter",
+     "currentItemPositionSource": "Form.chapterIndex",
+     "selectionMode": "single",
+     "scrollbarHorizontal": "hidden",
+     "scrollbarVertical": "automatic",
+     "columns": [
+      {
+       "name": "chapterTitle",
+       "header": {
+        "name": "chapterTitleHeader",
+        "text": "Title"
+       },
+       "footer": {
+        "name": "chapterTitleFooter"
+       },
+       "dataSource": "This.title",
+       "width": 112,
+       "enterable": false
+      }
+     ],
+     "events": [
+      "onDoubleClick"
+     ],
+     "sizingX": "move",
+     "sizingY": "grow",
+     "tooltip": "Double-click to go to a chapter",
+     "focusable": true
+    }
+   }
+  }
+ ]
+}

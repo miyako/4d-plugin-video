@@ -2,6 +2,11 @@
 
 [English](README.md) | 日本語
 
+このリポジトリには 4D 用の **Video** プラグインも含まれています。[マニュアル](docs/MANUAL.ja.md)、
+[コマンドリファレンス](docs/COMMANDS.ja.md)、[仕様](DESIGN.md)を参照してください。開発中です。
+macOS ではテスト済みですが、Windows ではコンパイルしておらず、リリースはありません。
+以下は、ほかのプラグインと共有するリリースパイプラインの説明です。
+
 正規の[エージェントスキル](SKILL.md)と
 [パイプライン生成ガイド](docs/plugin-pipeline.md)から始めてください。
 過去の [example](https://github.com/miyako/4d-plugin-template/tree/example)

@@ -1,0 +1,8 @@
+ok   03-playing.png playing 34
+ok   04-frame30.png paused at 1.01 s 30
+ok   05-fill.png fill 30
+ok   06-actual.png actual size: 640x360 pixels 30
+ok   07-stretch-resized.png stretch 30
+ok   08-page2.png second page, HLG 18
+ok   09-page1.png clock went on while hidden 84
+ok   11-fullscreen.png fullscreen 197

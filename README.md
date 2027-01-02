@@ -2,6 +2,11 @@
 
 English | [日本語](README.ja.md)
 
+This repository also holds the **Video** plug-in for 4D: see the [manual](docs/MANUAL.md), the
+[command reference](docs/COMMANDS.md) and the [specification](DESIGN.md). It is in development:
+macOS is tested, Windows has not been compiled, and there is no release.
+The rest of this page is about the release pipeline that it shares with other plug-ins.
+
 Start with the canonical [agent skill](SKILL.md) and
 [pipeline generation guide](docs/plugin-pipeline.md).
 The historical [example](https://github.com/miyako/4d-plugin-template/tree/example)

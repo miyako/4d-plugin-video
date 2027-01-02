@@ -1,0 +1,12 @@
+{
+	"editors": [
+		{
+			"type": "form",
+			"id": 223,
+			"formName": "Player"
+		},
+		{
+			"type": "explorer"
+		}
+	]
+}

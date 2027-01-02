@@ -36,6 +36,18 @@ Build a minimal plug-in and a real 4D test form on **both** platforms. Use one l
 
 **Exit:** commit the probe form, reproducible steps, recordings or annotated screenshots, and written decisions. Native hosting must not leave video over hidden pages, controls or unrelated windows. Audio must stop on close. If clipping fails, prototype a windowless latest-frame renderer in the 4D draw path and measure its cost. If it cannot meet the baseline, stop and report the failing case. Do not substitute a floating window, silently narrow the form layouts, or add a public render-mode switch. If Object/Collection support fails, propose a single JSON-text ABI with identical schemas and a component adapter **before** freezing selectors; never ship incompatible platform signatures.
 
+### 2.1 Decisions from the macOS host proof
+
+Evidence and status are in `docs/GATE0-HOSTING.md`. Gate 0 is **not** passed while Windows is unverified, so selectors stay provisional. These findings override the text below where they differ:
+
+- **Boolean results are Integer 0 or 1.** 4D 21.3 types a Boolean plug-in result as Real.
+- **Omitted equals 0.** 4D passes 0 or empty for an omitted argument and nothing reveals it. So `SEEK` tolerance defaults to 0 (exact), `PLAY` rate 0 means the remembered speed, and the `SET EVENT METHOD` interval defaults to 0 (no `time` events).
+- **`VID current time` (−1)** asks `Get picture` and `CAPTURE TO FILE` for the current frame. An omitted time is 0, the first frame.
+- **Token:** read it with `OBJECT Get value("video")` in On Load. 4D does not fill an expression source such as `Form.video`.
+- **Design properties** are the `customProperties` object of the form JSON.
+- **Overlap:** native video draws above 4D objects that overlap the area.
+- **Playing** is reported when the media clock moves, about 0.1 to 0.25 s after the request.
+
 ## 3. Code boundaries and ownership
 
 ```text
@@ -134,17 +146,17 @@ Accept an absolute native Unicode path (including drive letters and UNC where al
 
 | Command | Result | Contract |
 |---|---|---|
-| `VID PLAY(a [; rate:R])` | E | Start/resume at supplied nonzero or remembered speed; replay from range start after forward end. |
+| `VID PLAY(a [; rate:R])` | E | Start/resume at supplied speed; 0 or omitted uses the remembered speed; replay from range start after forward end. |
 | `VID PAUSE(a)` | E | Hold current position and remember speed. Idempotent. |
 | `VID STOP(a)` | E | Pause, cancel pending play and seek to range start or 0. For nonseekable live, pause at current point. |
-| `VID SEEK(a; seconds:R [; tolerance:R])` | E | Absolute time, tolerance ≥0, default 0.1. Zero requires exact sample positioning. |
+| `VID SEEK(a; seconds:R [; tolerance:R])` | E | Absolute time, tolerance ≥0. Zero (or omitted) requires exact sample positioning. |
 | `VID Get time(a)` | R | Last confirmed media clock, not a speculative target. |
 | `VID Get duration(a)` | R | Full asset duration, −1 if unknown/live. |
 | `VID STEP FRAME(a; frames:I)` | E | Nonzero signed count; pause and move by presentation samples, not nominal fps. |
 | `VID SET RATE(a; rate:R)` | E | Zero pauses. Nonzero updates remembered speed and applies immediately if playing; does not start a paused player. |
 | `VID Get rate(a)` | R | Actual advancing rate; 0 when not advancing. |
 | `VID SET LOOP(a; loop:B)` | E | Repeat the range or entire seekable item. |
-| `VID Get loop(a)` | B | Current setting. |
+| `VID Get loop(a)` | I | Current setting, 0 or 1. |
 | `VID SET RANGE(a; start:R; end:R)` | E | Seekable finite asset; `0 ≤ start < end ≤ duration`. Move to start if outside. |
 | `VID CLEAR RANGE(a)` | E | Restore full timeline without repositioning. |
 | `VID Get state(a)` | I | State constants in §6. |
@@ -161,12 +173,12 @@ Use the active interval `[start,end)` for playback. Reject out-of-range requests
 | `VID SET VOLUME(a; volume:R)` | E | Linear player gain 0 through 1, never system volume. |
 | `VID Get volume(a)` | R | Stored gain, even while muted. |
 | `VID SET MUTED(a; muted:B)` | E | Mute independently of gain. |
-| `VID Get muted(a)` | B | Current mute flag. |
+| `VID Get muted(a)` | I | Current mute flag, 0 or 1. |
 | `VID SET DISPLAY MODE(a; mode:I)` | E | Apply §4 layout without a reload. |
 | `VID Get display mode(a)` | I | Current mode. |
 | `VID SET BACKGROUND COLOR(a; color:I)` | E | `0x00RRGGBB`, no alpha. Repaint immediately. |
 | `VID SET FULLSCREEN(a; fullscreen:B)` | E | Request transition; idempotent. |
-| `VID Get fullscreen(a)` | B | Confirmed mode, not pending request. |
+| `VID Get fullscreen(a)` | I | Confirmed mode, 0 or 1, not pending request. |
 
 ### 5.4 Tracks and chapters
 
@@ -176,7 +188,7 @@ Use the active interval `[start,end)` for playback. Reject out-of-range requests
 | `VID SELECT TRACK(a; type:I; trackId:I)` | E | Select an existing ID of that type. −1 disables subtitles only. |
 | `VID Get selected track(a; type:I)` | I | Selected ID, −1 if none. |
 | `VID SET SUBTITLES VISIBLE(a; visible:B)` | E | Hide without forgetting selection; show last selected or default/first available. |
-| `VID Get subtitles visible(a)` | B | Enabled for presentation, not whether a cue exists now. |
+| `VID Get subtitles visible(a)` | I | 0 or 1: enabled for presentation, not whether a cue exists now. |
 | `VID Get chapters(a)` | C | Chronological chapters; empty if absent. |
 | `VID SEEK TO CHAPTER(a; index:I)` | E | One-based; seek to chapter start under normal range rules. |
 
@@ -189,15 +201,15 @@ Use the active interval `[start,end)` for playback. Reject out-of-range requests
 | `VID Get tags(a)` | O | Cached Tags snapshot. |
 | `VID Get file tags(source:T)` | O | Synchronous Tags without a player. |
 | `VID Get artwork(a)` | P | Front cover, else first decodable embedded image. No art = empty Picture, success. |
-| `VID Get picture(a [; time:R [; width:I; height:I]])` | P | Omit time for current presentation or offscreen cursor; explicit time uses independent extraction. |
+| `VID Get picture(a [; time:R [; width:I; height:I]])` | P | `VID current time` for the current presentation or offscreen cursor; any other time uses independent extraction. Omitted time is 0. |
 | `VID Get file picture(source:T; time:R [; width:I; height:I])` | P | Synchronous one-shot extraction from default video track. |
-| `VID CAPTURE TO FILE(a; path:T; time:R; format:T)` | E | Full-size timed still to a local file. `png` or `jpeg`, case insensitive. |
+| `VID CAPTURE TO FILE(a; path:T; time:R; format:T)` | E | Full-size still to a local file, at a time or `VID current time`. `png` or `jpeg`, case insensitive. |
 
 ### 5.6 Notifications and diagnostics
 
 | Command | Result | Contract |
 |---|---|---|
-| `VID SET EVENT METHOD(a; methodName:T [; timeInterval:R])` | E | One form subscription. Empty name removes. Default 0.25; 0 disables time events; reject negative. |
+| `VID SET EVENT METHOD(a; methodName:T [; timeInterval:R])` | E | One form subscription. Empty name removes. 0 or omitted disables time events; reject negative. |
 | `VID Get event method(a)` | T | Registered name or empty. |
 | `VID Get last error(a)` | O | Non-destructive Error snapshot. **0 here only** means last call in this 4D process, including helpers without an area. |
 | `VID Get error text(code:I)` | T | Stable human-readable description; unknown codes include their number. Does not modify error state. |
@@ -343,17 +355,18 @@ Capture never pauses playback, changes tracks, emits transport events or resets 
 | 14 | resource limit | Allocation, size, queue or token limit |
 | 15 | cancelled | Superseded synchronous operation |
 
-Mutators return 0 for success or asynchronous acceptance, never completion by implication. On getter failure return empty Text/Picture/Collection, `{}` for Object, false for Boolean, −1 for state, selected track, duration or buffered end, otherwise 0. Read the error immediately to distinguish legitimate empty values. `Get last error(0)` reflects the calling 4D process's most recent non-diagnostic call; clean it up on process termination. On a valid area, keep the most recent failure until successful mutation or new load; polling successful getters must not erase asynchronous failures. A successful new mutation clears the old error before completions. Diagnostic queries do not change either store. Invalid token diagnostics return Error 1 without accessing a destroyed session.
+Mutators return 0 for success or asynchronous acceptance, never completion by implication. On getter failure return empty Text/Picture/Collection, `{}` for Object, 0 for Boolean, −1 for state, selected track, duration or buffered end, otherwise 0. Read the error immediately to distinguish legitimate empty values. `Get last error(0)` reflects the calling 4D process's most recent non-diagnostic call; clean it up on process termination. On a valid area, keep the most recent failure until successful mutation or new load; polling successful getters must not erase asynchronous failures. A successful new mutation clears the old error before completions. Diagnostic queries do not change either store. Invalid token diagnostics return Error 1 without accessing a destroyed session.
 
 Treat source media and metadata as untrusted. No custom container parser, shell commands, media scripts, telemetry, automatic downloads or implicit network metadata lookup. OS media readers may follow redirects and fetch playlist segments; do not claim URL validation confines them to one host. Applications must not pass untrusted remote locations or network paths to a privileged server worker. For server deployments require local approved files by default; stage remote input through application policy. Enforce cancellation and deadlines even if the OS parser finishes later. Preserve native evidence rather than guessing “missing codec” from `.mov` or `.mkv`.
 
 ## 10. 4D integration examples
 
-Illustrative 4D method bodies; compile them against the generated manifest in the sample project. `Form.video` is the bound Integer area variable, not the name of a form object. Use an application-owned status field for errors.
+Illustrative 4D method bodies; compile them against the generated manifest in the sample project. `Form.video` is an application property that holds the token. Use an application-owned status field for errors.
 
 ```4d
-// Form initialization, after the area token is available
+// Form method, On Load
 var $err : Integer
+Form.video:=OBJECT Get value("video")
 $err:=VID SET EVENT METHOD(Form.video; "VideoEvent"; 0.25)
 If ($err=0)
     $err:=VID SET SOURCE(Form.video; Form.path; New object("autoplay"; True; "volume"; 0.6))
@@ -389,7 +402,7 @@ var $a; $err; $cleanup : Integer
 var $tags; $failure : Object
 var $poster : Picture
 $result:=New object
-$a:=VID New offscreen area()
+$a:=VID New offscreen area
 If ($a=0)
     $result.error:=VID Get last error(0)
 Else

@@ -1,0 +1,103 @@
+{
+ "MediaInfo": {
+  "container": "text",
+  "duration": "number",
+  "seekable": "boolean",
+  "live": "boolean",
+  "width": "number",
+  "height": "number",
+  "encodedWidth": "number",
+  "encodedHeight": "number",
+  "rotation": "number",
+  "frameRate": "number",
+  "bitRate": "number",
+  "hasAudio": "boolean",
+  "hasVideo": "boolean",
+  "videoCodec": "text",
+  "audioCodec": "text",
+  "hdr": "text",
+  "colorPrimaries": "text",
+  "transferFunction": "text",
+  "hardwareDecoding": "boolean or null",
+  "preferredRate": "number",
+  "preferredVolume": "number"
+ },
+ "Track": {
+  "id": "number",
+  "type": "text",
+  "language": "text",
+  "title": "text",
+  "codec": "text",
+  "width": "number",
+  "height": "number",
+  "channels": "number",
+  "sampleRate": "number",
+  "isDefault": "boolean",
+  "isEnabled": "boolean"
+ },
+ "Chapter": {
+  "index": "number",
+  "title": "text",
+  "start": "number",
+  "end": "number"
+ },
+ "Tags": {
+  "title": "text",
+  "artist": "text",
+  "album": "text",
+  "albumArtist": "text",
+  "composer": "text",
+  "genre": "text",
+  "track": "number",
+  "disc": "number",
+  "date": "text",
+  "comment": "text",
+  "description": "text",
+  "copyright": "text",
+  "encoder": "text",
+  "creationDate": "text",
+  "location": "text",
+  "make": "text",
+  "model": "text",
+  "software": "text",
+  "raw": "array"
+ },
+ "RawTag": {
+  "key": "text",
+  "value": "text",
+  "format": "text",
+  "language": "text"
+ },
+ "Error": {
+  "code": "number",
+  "message": "text",
+  "operation": "text",
+  "nativeDomain": "text",
+  "nativeCode": "text",
+  "nativeMessage": "text",
+  "generation": "number"
+ },
+ "Capabilities": {
+  "platform": "text",
+  "backend": "text",
+  "available": "boolean",
+  "hardwareDecode": "object",
+  "missingExtensions": "array",
+  "features": "object"
+ },
+ "HardwareDecode": {
+  "h264": "boolean or null",
+  "hevc": "boolean or null",
+  "av1": "boolean or null",
+  "vp9": "boolean or null",
+  "prores": "boolean or null"
+ },
+ "Features": {
+  "fullscreen": "boolean",
+  "headless": "boolean",
+  "chapters": "boolean or null",
+  "trackSelection": "boolean or null",
+  "externalSubtitles": "boolean",
+  "drm": "boolean"
+ }
+}

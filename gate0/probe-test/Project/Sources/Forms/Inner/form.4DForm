@@ -1,0 +1,48 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"windowSizingX": "variable",
+	"windowSizingY": "variable",
+	"windowMinWidth": 0,
+	"windowMinHeight": 0,
+	"windowMaxWidth": 32767,
+	"windowMaxHeight": 32767,
+	"width": 600,
+	"height": 600,
+	"events": [
+		"onLoad",
+		"onTimer",
+		"onUnload"
+	],
+	"pages": [
+		null,
+		{
+			"objects": {
+				"label": {
+					"type": "text",
+					"text": "Inner subform: taller than its container",
+					"left": 4,
+					"top": 4,
+					"width": 300,
+					"height": 18
+				},
+				"video3": {
+					"type": "plugin",
+					"left": 20,
+					"top": 60,
+					"width": 320,
+					"height": 180,
+					"pluginAreaKind": "%VideoProbe",
+					"dataSource": "Form.video3",
+					"focusable": true,
+					"events": [
+						"onClick",
+						"onPluginArea"
+					]
+				}
+			}
+		}
+	]
+}

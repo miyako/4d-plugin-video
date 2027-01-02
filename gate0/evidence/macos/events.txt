@@ -1,0 +1,334 @@
+event 602 ref=0 what=602 msg=0x17fb140c8 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  props page=1 pageMode=1 printing=0 macWindow=0x133dbf3b0 macPort=0x0 adv=0x0/0
+  PA_GetWindowPtr(props.fMacWindow)=0x0 err=0 class=-
+  area 101 created key=0x0
+event 16 ref=101 what=16 msg=0x0 whereV=0 whereH=1 mods=1 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 20 ref=101 what=20 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 602 ref=0 what=602 msg=0x17fb140c8 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+  props page=2 pageMode=1 printing=0 macWindow=0x133dbf3b0 macPort=0x0 adv=0x0/0
+  PA_GetWindowPtr(props.fMacWindow)=0x0 err=0 class=-
+  area 102 created key=0x0
+event 16 ref=102 what=16 msg=0x0 whereV=0 whereH=2 mods=1 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 20 ref=102 what=20 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 71 ref=101 what=71 msg=0x0 whereV=1 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  from=0 to=1 current=1 areaPage=1 visible=1
+event 602 ref=0 what=602 msg=0x17fb13f38 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  props page=1 pageMode=1 printing=0 macWindow=0x133dbf3b0 macPort=0x0 adv=0x0/0
+  PA_GetWindowPtr(props.fMacWindow)=0x0 err=0 class=-
+  area 103 created key=0x0
+event 16 ref=103 what=16 msg=0x0 whereV=0 whereH=1 mods=1 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 20 ref=103 what=20 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 71 ref=103 what=71 msg=0x0 whereV=1 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  from=0 to=1 current=1 areaPage=1 visible=1
+event 21 ref=101 what=21 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 40 ref=101 what=40 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,760,520 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=760x520(err 0)
+event 6 ref=103 what=6 msg=0x135ce7390 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  port=0,0,760,520 err=0
+  clip={{457, 327}, {326, 186}} ctm=2.0,-2.0,-914.0,1026.0 current page=1
+  geometry coords=20,60,340,240(err 0 kind 9) container=300x200(err 0)
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=101 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=103 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,760,520 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=760x520(err 0)
+event 6 ref=103 what=6 msg=0x135ce7390 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  port=0,0,760,520 err=0
+  clip={{457, 327}, {326, 186}} ctm=2.0,-2.0,-914.0,1026.0 current page=1
+  geometry coords=20,60,340,240(err 0 kind 9) container=300x200(err 0)
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=101 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=103 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+command 14 area=101 main=0 proc=1 ownerproc=1
+command 17 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 0 ref=101 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=101 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+callback id=2147483647 err=0 alive=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+command 16 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+routes kind=9 formwindow=262147 props=0x133dbf3b0 | ptr via form=0x133dbf3b0 props=0x0 hwnd=0x0 focus(0x0)=0x0 | 0x133dbf3b0:V4DNSWindow:''
+in main process: isMainThread=1
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=103 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 22 ref=101 what=22 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 41 ref=101 what=41 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 71 ref=101 what=71 msg=0x0 whereV=1 whereH=1 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  from=1 to=2 current=1 areaPage=1 visible=0
+in main process: isMainThread=1
+event 71 ref=103 what=71 msg=0x0 whereV=1 whereH=1 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  from=1 to=0 current=1 areaPage=1 visible=1
+event 17 ref=103 what=17 msg=0x82 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+in main process: isMainThread=1
+  surfaces left=0
+event 71 ref=102 what=71 msg=0x0 whereV=1 whereH=1 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+  from=1 to=2 current=2 areaPage=2 visible=1
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 21 ref=102 what=21 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 40 ref=102 what=40 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=102 what=6 msg=0x13456b4f0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+  port=0,0,880,580 err=0
+  clip={{57, 57}, {326, 186}} ctm=2.0,-2.0,-114.0,486.0 current page=2
+  geometry coords=60,60,380,240(err 0 kind 9) container=880x580(err 0)
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 0 ref=102 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 0 ref=102 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 17 area=102 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=102 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+command 20 area=102 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=102 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=102 what=72 msg=0x2 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 22 ref=102 what=22 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 41 ref=102 what=41 msg=0x0 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 71 ref=102 what=71 msg=0x0 whereV=1 whereH=2 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+  from=2 to=1 current=2 areaPage=2 visible=0
+in main process: isMainThread=1
+event 71 ref=101 what=71 msg=0x0 whereV=1 whereH=2 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  from=2 to=1 current=1 areaPage=1 visible=1
+in main process: isMainThread=1
+event 602 ref=0 what=602 msg=0x17fb13ec8 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  props page=1 pageMode=1 printing=0 macWindow=0x133dbf3b0 macPort=0x0 adv=0x0/0
+  PA_GetWindowPtr(props.fMacWindow)=0x0 err=0 class=-
+  area 104 created key=0x0
+event 16 ref=104 what=16 msg=0x0 whereV=0 whereH=1 mods=1 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 20 ref=104 what=20 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 71 ref=104 what=71 msg=0x0 whereV=1 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  from=0 to=1 current=1 areaPage=1 visible=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 21 ref=101 what=21 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 40 ref=101 what=40 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,880,580 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=880x580(err 0)
+in main process: isMainThread=1
+event 6 ref=104 what=6 msg=0x135ce7390 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  port=0,0,880,580 err=0
+  clip={{457, 327}, {326, 186}} ctm=2.0,-2.0,-914.0,1026.0 current page=1
+  geometry coords=20,60,340,240(err 0 kind 9) container=300x200(err 0)
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 0 ref=104 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 0 ref=104 what=0 msg=0x0 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 20 area=102 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 86 ref=101 what=86 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  from=0 to=0 current=1 areaPage=1 visible=0
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 22 ref=101 what=22 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 41 ref=101 what=41 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 86 ref=101 what=86 msg=0x0 whereV=1 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  from=0 to=0 current=1 areaPage=1 visible=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,880,580 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=880x580(err 0)
+in main process: isMainThread=1
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,880,580 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=880x580(err 0)
+in main process: isMainThread=1
+event 6 ref=104 what=6 msg=0x135ce7390 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  port=0,0,880,580 err=0
+  clip={{457, 327}, {326, 186}} ctm=2.0,-2.0,-914.0,1026.0 current page=1
+  geometry coords=20,60,340,240(err 0 kind 9) container=300x200(err 0)
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 6 ref=101 what=6 msg=0x135caa990 whereV=0 whereH=0 mods=0 rect=20,30,420,255 main=0 proc=1 name=$form_4_4 obj=video1
+  port=0,0,880,580 err=0
+  clip={{17, 27}, {406, 231}} ctm=2.0,-2.0,-34.0,516.0 current page=1
+  geometry coords=20,30,420,255(err 0 kind 9) container=880x580(err 0)
+in main process: isMainThread=1
+event 6 ref=104 what=6 msg=0x135ce7390 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  port=0,0,880,580 err=0
+  clip={{457, 327}, {326, 186}} ctm=2.0,-2.0,-914.0,1026.0 current page=1
+  geometry coords=20,60,340,240(err 0 kind 9) container=300x200(err 0)
+event 25 ref=101 what=25 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+command 20 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+command 18 area=101 main=0 proc=1 ownerproc=1
+in main process: isMainThread=1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 21 ref=101 what=21 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 40 ref=101 what=40 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 43 ref=101 what=43 msg=0x0 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=101 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+event 72 ref=104 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+event 72 ref=102 what=72 msg=0x1 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+event 17 ref=101 what=17 msg=0x82 whereV=0 whereH=0 mods=0 rect=20,90,420,315 main=0 proc=1 name=$form_4_4 obj=video1
+in main process: isMainThread=1
+  surfaces left=1
+event 17 ref=102 what=17 msg=0x82 whereV=0 whereH=0 mods=0 rect=60,60,380,240 main=0 proc=1 name=video2 obj=video2
+in main process: isMainThread=1
+  surfaces left=0
+event 71 ref=104 what=71 msg=0x0 whereV=1 whereH=1 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+  from=1 to=0 current=1 areaPage=1 visible=1
+event 17 ref=104 what=17 msg=0x82 whereV=0 whereH=0 mods=0 rect=460,330,780,510 main=0 proc=1 name=$form_5_7 obj=video3
+in main process: isMainThread=1
+  surfaces left=0
+plugin selector -3 main=0 proc=4
+plugin selector -4 main=0 proc=4
+plugin selector -4 main=0 proc=3
+plugin selector -4 main=0 proc=1
+plugin selector -2 main=1 proc=0
