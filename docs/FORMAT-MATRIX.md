@@ -111,6 +111,17 @@ Notes:
 - Opening decodes the first picture, so a profile that the decoder refuses fails at once instead of at `play`.
 - A codec that only the Microsoft Store provides should give error 6. All extensions were present, so this is **unverified**.
 
+### Without a sound device
+
+Measured with every playback device disabled. Media Foundation alone waits 2.2 s for a device at each start and refuses audio files (0xC00D36FA).
+
+| Source | Result |
+|---|---|
+| Video with sound | opens without the wait and plays silently; `hasAudio` and the tracks are reported, and a track can be chosen |
+| Audio file | plays silently on a clock of the plug-in: seek, range, loop, end and forward rates work, reverse does not |
+| Device removed during playback | a video stops for about 2 s, an audio file for about 0.5 s, then it goes on |
+| Device connected after the source was opened | silent until the source is loaded again |
+
 ### Network, from a local test server
 
 | Source | Result |
