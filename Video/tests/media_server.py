@@ -16,7 +16,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.command != "HEAD": self.wfile.write(body)
     def do_GET(self):
         try: self.route()
-        except (BrokenPipeError, ConnectionResetError): self.close_connection = True
+        except ConnectionError: self.close_connection = True
     def route(self):
         kind, _, name = urllib.parse.unquote(self.path.split("?")[0]).lstrip("/").partition("/")
         if kind == "redirect": return self.reply(302, Location="/file/" + urllib.parse.quote(name))
@@ -46,7 +46,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             out += ["#EXTINF:%s," % items[n % len(items)][0], "%d-%s" % (n, items[n % len(items)][1])]
         self.reply(200, ("\n".join(out) + "\n").encode(), Content_Type=TYPES[".m3u8"], Cache_Control="no-store")
 
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler); server.daemon_threads = True
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, request, address):  # a player drops connections whenever it closes; anything else is worth reading
+        if not isinstance(sys.exc_info()[1], ConnectionError): super().handle_error(request, address)
+
+server = Server(("127.0.0.1", 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = "http://127.0.0.1:%d" % server.server_port
-sys.exit(subprocess.call(sys.argv[2:], env={**os.environ, "VID_TEST_URL": url}))
+code = subprocess.call(sys.argv[2:], env={**os.environ, "VID_TEST_URL": url})
+sys.stdout.flush(); sys.stderr.flush()
+os._exit(code - (code >> 31 << 32) if os.name == "nt" else code & 0xFF)  # threads that still serve would make Python abort while it shuts down (0xc0000409)

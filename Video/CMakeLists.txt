@@ -90,13 +90,25 @@ endif()
 
 # The plug-in. Its bundle goes straight into the test project.
 set(SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../4D-Plugin-SDK/4D Plugin API")
-set(PLUGIN_SOURCES src/4d/Adapter.cpp src/4d/Host.h src/4d/Commands.gen.h "${SDK_DIR}/4DPluginAPI.c")
+# The SDK hands PA_Variable locals to 4D without initializing them. 4D reads the garbage, which crashes commands that take
+# an object, depending on what the stack held. Compile a copy that zeroes them; the submodule stays as it is.
+set(SDK_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/sdk/4DPluginAPI.c")
+file(READ "${SDK_DIR}/4DPluginAPI.c" SDK_TEXT)
+string(REGEX REPLACE "(\n[ \t]+PA_Variable[ \t]+params\\[ *[0-9]+ *\\])" "\\1 = {0}" SDK_FIXED "${SDK_TEXT}")
+string(REGEX REPLACE "(\n[ \t]+PA_Variable[ \t]+([^;=*\n]*= {0},[ \t]*)?[A-Za-z]+)[ \t]*;" "\\1 = {0};" SDK_FIXED "${SDK_FIXED}")
+if(SDK_FIXED STREQUAL SDK_TEXT OR SDK_FIXED MATCHES "\n[ \t]+PA_Variable[ \t]+[A-Za-z]+(\\[[^]]*\\])?[ \t]*[;,]")
+  message(FATAL_ERROR "4DPluginAPI.c has uninitialized PA_Variable locals that this patch does not know")
+endif()
+file(CONFIGURE OUTPUT "${SDK_SOURCE}" CONTENT "@SDK_FIXED@" @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SDK_DIR}/4DPluginAPI.c")
+set(PLUGIN_SOURCES src/4d/Adapter.cpp src/4d/Host.h src/4d/Commands.gen.h "${SDK_SOURCE}")
 set(PLUGIN_RESOURCES manifest.json constants.xlf)
 set(PLUGIN_OUT "${CMAKE_CURRENT_SOURCE_DIR}/Video-test/Plugins")
 if(APPLE)
   add_library(Video MODULE ${PLUGIN_SOURCES} src/4d/HostMac.mm ${PLUGIN_RESOURCES})
   set_source_files_properties(src/4d/HostMac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-deprecated-declarations")
-  set_source_files_properties("${SDK_DIR}/4DPluginAPI.c" PROPERTIES COMPILE_OPTIONS "-Wno-int-conversion;-Wno-multichar;-Wno-deprecated-declarations")
+  # Second line of defence for the same problem, for every other local of the SDK.
+  set_source_files_properties("${SDK_SOURCE}" PROPERTIES COMPILE_OPTIONS "-Wno-int-conversion;-Wno-multichar;-Wno-deprecated-declarations;-ftrivial-auto-var-init=zero")
   set_source_files_properties(${PLUGIN_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_target_properties(Video PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION bundle
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in" MACOSX_BUNDLE_GUI_IDENTIFIER "com.4d.video"
@@ -105,14 +117,15 @@ if(APPLE)
   target_link_libraries(Video PRIVATE videonative "-Wl,-dead_strip" "-Wl,-exported_symbol,_FourDPackex")
 elseif(WIN32)
   add_library(Video SHARED ${PLUGIN_SOURCES} src/4d/HostWin.cpp)
-  set(PLUGIN_BIN "${PLUGIN_OUT}/Video.bundle/Contents/Windows64")
+  # The release pipeline collects the Windows files from Plugins/Video and puts them into the shared Video.bundle itself.
+  set(PLUGIN_BIN "${PLUGIN_OUT}/Video/Contents/Windows64")
   set_target_properties(Video PROPERTIES SUFFIX ".4DX" LINK_FLAGS "/DEF:\"${SDK_DIR}/4DPluginAPI.def\" /OPT:REF /OPT:ICF"
     RUNTIME_OUTPUT_DIRECTORY "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PLUGIN_BIN}")
-  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video.bundle/Contents/Resources"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video.bundle/Contents/Resources")
+  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video/Contents/Resources"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video/Contents/Resources")
   target_link_libraries(Video PRIVATE videonative)
 else()
   message(FATAL_ERROR "Only macOS and Windows plug-ins are supported")
 endif()
 target_include_directories(Video PRIVATE "${SDK_DIR}")
-set_source_files_properties("${SDK_DIR}/4DPluginAPI.c" PROPERTIES LANGUAGE CXX)
+set_source_files_properties("${SDK_SOURCE}" PROPERTIES LANGUAGE CXX)

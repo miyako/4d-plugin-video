@@ -4,7 +4,7 @@ English | [日本語](MANUAL.ja.md) | [Command reference](COMMANDS.md)
 
 Plays video and audio in a form area and reads frames, tags and tracks without a form. It uses AVFoundation on macOS and Media Foundation on Windows, and ships no codecs.
 
-> **Status.** macOS: tested with 4D 21.3 on Apple silicon. Windows: tested with 4D 21.2 on one virtual machine. There is no signed release yet.
+> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: tested with 4D 21.2 on one virtual machine. There is no signed release yet.
 
 ## Install
 
@@ -72,7 +72,7 @@ This works in preemptive workers. Always delete the token, also after an error.
 | `play`, `pause` | The clock starts or stops | |
 | `time` | While playing, at the interval you gave; none when it is 0 | |
 | `seeked` | A seek or step finished | `requestedTime` |
-| `buffering` | Waiting for data starts or ends | `active`, `bufferedEnd` |
+| `buffering` | Waiting for data, or for a busy system to start playback, starts or ends | `active`, `bufferedEnd` |
 | `stalled` | Data stopped arriving | |
 | `ended` | The end, without loop | |
 | `trackChange` | Another track is in use | `type`, `trackId` |
@@ -126,6 +126,7 @@ Without an argument, `capture()` takes the **current** frame, unlike the command
 - `FORM SCREENSHOT` and printing do not include the video. Print a picture from `VID Get picture`.
 - No DRM, recording, playlists, external subtitles or gapless loops. A loop pauses for about 0.1 to 0.2 s.
 - Windows: no chapters, no subtitles, no HLS, no stills of HDR video. Mirrored clips are shown as stored.
+- Windows without a sound device (servers, some remote desktops): everything plays silently. If a device is connected later, load the source again to hear it.
 - macOS does not open MKV or WebM. See the [format matrix](FORMAT-MATRIX.md).
 - Live streams cannot seek, step or loop.
 - Opening a URL lets the system follow redirects. On a server, accept approved local files only.

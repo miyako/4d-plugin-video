@@ -1,3 +1,0 @@
-int32_t vERROR_20LINE = -146;
-int32_t vERROR_20METHOD = -174;
-

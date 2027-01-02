@@ -16,3 +16,25 @@ gate0/probe-test/userPreferences.*
 gate0/probe/build/*
 Video/build/*
 Video/Video-test/Project/DerivedData/*
+Component/Libraries/
+Video/Video-test/userPreferences.*
+Video/Video-test/Libraries/
+gate0/probe-test/Plugins/
+gate0/probe-test/Libraries/
+gate0/probe-test/Project/DerivedData/
+# BEGIN 4D PLUGIN PIPELINE (managed)
+/Video/build/
+/Video/Video-test/Plugins/
+/.local-tools/
+/.package-inputs/
+/.package-validation/
+/.release-package/
+/.signed-distribution/
+/.signed-extracted/
+/.central-signing/
+/.publish-extracted/
+/.draft-upload-check/
+/.draft-extracted/
+/.release-notes
+__pycache__/
+# END 4D PLUGIN PIPELINE (managed)

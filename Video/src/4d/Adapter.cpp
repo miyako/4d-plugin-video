@@ -1,5 +1,7 @@
 // The only file that touches 4D values: entry point, conversions, area events and callback delivery.
+#include <atomic>
 #include <cstring>
+#include <thread>
 #include <unordered_map>
 
 #include "../core/Engine.h"
@@ -169,9 +171,11 @@ struct Area {
     short page = 0;
     bool shown = true;
     std::string name;
+    std::thread::id owner = std::this_thread::get_id();
+    std::atomic<bool> stale{false};  // drawn by another thread; the owner still has to place the surface
 };
 static std::mutex gAreasMutex;
-static std::unordered_map<int32_t, std::shared_ptr<Area>> gAreas;  // an Area is used only by its owning 4D process
+static std::unordered_map<int32_t, std::shared_ptr<Area>> gAreas;  // only the owning 4D process changes an Area; see eAE_Update
 
 static std::shared_ptr<Area> areaOf(PA_PluginParameters p) {
     std::lock_guard<std::mutex> l(gAreasMutex);
@@ -334,16 +338,21 @@ static void areaEvent(PA_PluginParameters p) {
     switch (event) {
         case eAE_Idle: {
             PA_Rect r = PA_GetAreaRect(p);
-            if (std::memcmp(&r, &a->rect, sizeof r)) { a->rect = r; readClip(p, *a); layout(*a); }
+            if (a->stale.exchange(false) || std::memcmp(&r, &a->rect, sizeof r)) { a->rect = r; readClip(p, *a); layout(*a); }
             deliver(a);
             return;
         }
-        case eAE_Update:
-            a->rect = PA_GetAreaRect(p);
-            host::fill(host::drawingContext(p, nullptr), a->rect, PA_GetAreaPortBounds(p), a->session->settings().background);
+        case eAE_Update: {
+            PA_Rect r = PA_GetAreaRect(p);
+            host::fill(host::drawingContext(p, nullptr), r, PA_GetAreaPortBounds(p), a->session->settings().background);
+            // With Liquid Glass (4D 21 R5) 4D draws forms on the system main thread, outside the form's process: no 4D
+            // command may run here and the area belongs to another thread. Its next idle event places the surface.
+            if (std::this_thread::get_id() != a->owner) { a->stale = true; return; }
+            a->rect = r;
             readClip(p, *a);
             layout(*a);
             return;
+        }
         case eAE_Scroll:
             a->rect = PA_GetAreaRect(p);
             readClip(p, *a);

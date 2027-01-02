@@ -94,6 +94,19 @@ void releaseLater(ComPtr<IUnknown> object) {
     object.Reset();  // too many wait already: the caller pays, so that decoders do not pile up
 }
 
+std::atomic<int> gFaults{0};
+
+bool hasSoundDevice() {
+    if (gFaults & kFaultNoSound) return false;
+    ComPtr<IMMDeviceEnumerator> all;
+    ComPtr<IMMDeviceCollection> active;
+    UINT n = 0;
+    HRESULT hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&all));
+    if (SUCCEEDED(hr)) hr = all->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, &active);
+    if (SUCCEEDED(hr)) hr = active->GetCount(&n);
+    return SUCCEEDED(hr) && n > 0;  // it also fails when the audio service does not run
+}
+
 void inMta(const std::function<void()>& fn) {
     APTTYPE type;
     APTTYPEQUALIFIER qualifier;

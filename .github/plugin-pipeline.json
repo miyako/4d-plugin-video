@@ -1,0 +1,21 @@
+{
+  "build_dir": "Video/build",
+  "bundle_identifier": "com.4d.video",
+  "consumer_workflows": [
+    "canonical-checks.yml",
+    "pages.yml"
+  ],
+  "dependencies": [],
+  "macos_deployment_target": "11.0",
+  "native_tests": true,
+  "product": "Video",
+  "profile": "macos-universal-windows-x64",
+  "release_branch": "main",
+  "schema": 1,
+  "sdk_dir": "4D-Plugin-SDK",
+  "signing_environment": "release-signing",
+  "signing_policy": "developer-id",
+  "source_dir": "Video",
+  "startup_method": "test_all",
+  "test_project": "Video/Video-test/Project/Video.4DProject"
+}

@@ -17,6 +17,7 @@ Run `core_tests` (fake clock, completions in any order) and `mac_tests` (AVFound
 | Stale token, wrong process | `tokens`, `scopes_and_processes` |
 | Timeout | `load_failure_and_timeout` |
 | Event and result fields | `event_contracts`, `result_contracts` against `commands.json` and `contracts/results.json` |
+| Play request dropped by a busy system | `play_dropped_request`: `buffering`, then playing again; a wanted pause stays. Giving up with error 10 after 5 retries is **not tested** |
 | 100 open, play, close | `play_open_close_100`: 0.2 to 0.3 MB growth over the last 80, no player left |
 | Two-second range, 20 loops | `loop_two_second_range_20_times` |
 
