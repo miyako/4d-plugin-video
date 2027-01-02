@@ -3,8 +3,8 @@
 [English](README.md) | 日本語
 
 このリポジトリには 4D 用の **Video** プラグインも含まれています。[マニュアル](docs/MANUAL.ja.md)、
-[コマンドリファレンス](docs/COMMANDS.ja.md)、[仕様](DESIGN.md)を参照してください。開発中です。
-macOS ではテスト済み、Windows では仮想マシン 1 台でテスト済みで、リリースはまだありません。
+[コマンドリファレンス](docs/COMMANDS.ja.md)、[仕様](DESIGN.md)を参照してください。
+[バージョン 1.0.0](https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0) は macOS 版、Windows 版とも署名済みです。Windows では仮想マシン 1 台でテスト済みです。
 以下は、ほかのプラグインと共有するリリースパイプラインの説明です。
 
 正規の[エージェントスキル](SKILL.md)と

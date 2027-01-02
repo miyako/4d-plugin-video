@@ -69,6 +69,7 @@ def page_html(lang):
     v.update(
         css=(HERE / "brochure.css").as_uri(), art=(HERE / "images/art").as_uri(), shots=(ROOT / f"site/src/assets/shots/{lang}").as_uri(),
         short=esc(status["short"][lang]), updated=esc(status["updated"]), github=GITHUB, github_short=GITHUB.removeprefix("https://"),
+        release=f'<p class="lead" style="margin-top:2mm"><a href="{esc(r["url"])}">{esc(t["p8r"])} {esc(r["version"])}</a></p>' if (r := status["release"]) else "",
         facts="".join(f"<div><strong>{esc(a)}</strong>{esc(b)}</div>" for a, b in t["p2l"]),
         formats="<tr>" + "".join(f"<th>{esc(c)}</th>" for c in t["p7head"]) + "</tr>" + "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["p7rows"]),
         good="".join(f"<li>{esc(x)}</li>" for x in t["p7l"]),

@@ -1,4 +1,4 @@
-Until there is a [signed release](../../../status/), make the bundle [from source](../build/).
+Download it from the [release page](https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0). On a Mac take the disk image or the ZIP file, on Windows the ZIP file. Both hold the same `Video.bundle`, which works on both systems. `SHA256SUMS` on that page has the checksums.
 
 ## Check that it loaded
 

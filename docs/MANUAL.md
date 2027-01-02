@@ -4,7 +4,7 @@ English | [日本語](MANUAL.ja.md) | [Command reference](COMMANDS.md)
 
 Plays video and audio in a form area and reads frames, tags and tracks without a form. It uses AVFoundation on macOS and Media Foundation on Windows, and ships no codecs.
 
-> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: tested with 4D 21.2 on one virtual machine. There is no signed release yet.
+> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: tested with 4D 21.2 on one virtual machine. [Version 1.0.0](https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0) is signed for both platforms.
 
 ## Install
 

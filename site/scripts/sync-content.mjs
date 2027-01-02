@@ -117,7 +117,7 @@ for (const lang of LANGS) {
   }
   {
     const body = [L(`The plug-in has ${api.commands.length} commands. Times are seconds, results of type E are error codes, and an omitted number is the same as 0.`, `プラグインには ${api.commands.length} 個のコマンドがあります。時間は秒単位、省略した数値は 0 と同じです。`).replace(', results of type E are error codes', ''), ''];
-    if (api.status !== 'frozen') body.push(':::note', L('The command numbers are provisional until the first release. Names and parameters are those of version ', 'コマンド番号は最初のリリースまで暫定です。名前と引数はバージョン ') + read('VERSION').trim() + L('.', ' のものです。'), ':::', '');
+    if (api.status !== 'frozen') body.push(':::note', L('The command numbers are not declared final yet. Names and parameters are those of version ', 'コマンド番号はまだ確定していません。名前と引数はバージョン ') + read('VERSION').trim() + L('.', ' のものです。'), ':::', '');
     for (const t of themes) {
       body.push(`## [${themeName(t)}](./${themeSlug(t)}/)`.replace(/\[(.*?)\]\(.*?\)/, '$1'), '', L('| Command | |', '| コマンド | |'), '|---|---|');
       for (const c of api.commands.filter((x) => x.theme === t)) body.push(`| [\`${c.name}\`](./${themeSlug(t)}/#${anchor(c.name)}) | ${cell(c.summary[lang])} |`);

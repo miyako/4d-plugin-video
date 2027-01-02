@@ -17,7 +17,7 @@ import data from '../../../generated/site.json';
 
 ## 入手方法
 
-{data.status.release ? <p><a href={data.status.release.url}>Video {data.status.release.version}</a></p> : <p>ダウンロードできるものはまだありません。<a href={href('docs/guide/build/', 'ja')}>ソースからビルドできます</a>。</p>}
+{data.status.release ? <p>GitHub から <a href={data.status.release.url}>Video {data.status.release.version} をダウンロード</a>できます。macOS 用のディスクイメージと、macOS と Windows の両方で使える ZIP ファイルがあります。</p> : <p>ダウンロードできるものはまだありません。<a href={href('docs/guide/build/', 'ja')}>ソースからビルドできます</a>。</p>}
 
 {data.brochure.ja && <p><a href={href(`downloads/${data.brochure.ja.file}`)}>パンフレット</a>では、同じ内容を印刷向けの 8 ページにまとめています。</p>}
 

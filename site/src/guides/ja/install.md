@@ -1,4 +1,4 @@
-[署名済みのリリース](../../../status/)が出るまでは、[ソース](../build/)からバンドルを作成してください。
+[リリースページ](https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0)からダウンロードしてください。Mac ではディスクイメージまたは ZIP ファイル、Windows では ZIP ファイルを使います。中身はどちらも同じ `Video.bundle` で、両方のシステムで使えます。チェックサムは同じページの `SHA256SUMS` にあります。
 
 ## 読み込みを確認する
 

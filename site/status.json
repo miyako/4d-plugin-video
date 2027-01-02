@@ -1,20 +1,20 @@
 {
-  "$comment": "The only place that says what is tested and released. The site and the brochure read it. release: null until a signed release is published, then {\"version\": \"1.0.0\", \"url\": \"https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0\"}. state: tested, progress or none.",
+  "$comment": "The only place that says what is tested and released. The site and the brochure read it. release: null until a signed release is published, then {\"version\": \"1.0.0\", \"url\": \"https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0\"}. state: released, tested, progress or none.",
   "updated": "2027-01-02",
-  "release": null,
+  "release": { "version": "1.0.0", "url": "https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0" },
   "short": {
-    "en": "In development. Tested on macOS and Windows, with limits. No signed release yet.",
-    "ja": "開発中です。macOS と Windows でテスト済みです (制限あり)。署名済みのリリースはまだありません。"
+    "en": "Version 1.0.0 is signed for macOS and Windows. Tested on both, with limits.",
+    "ja": "バージョン 1.0.0 は macOS 版、Windows 版とも署名済みです。両方でテスト済みです (制限あり)。"
   },
   "items": [
     { "state": "tested", "name": { "en": "macOS, Apple silicon", "ja": "macOS (Apple シリコン)" },
       "text": { "en": "Tested with 4D 21.3 and with 4D 21 R5 and its Liquid Glass look.", "ja": "4D 21.3 と、Liquid Glass 表示の 4D 21 R5 でテスト済みです。" } },
     { "state": "tested", "name": { "en": "Windows x64", "ja": "Windows x64" },
       "text": { "en": "Tested with 4D 21.2 on one virtual machine (Windows 11 ARM64, x64 emulation, one display at 200 %), and with tool4d, without forms, on GitHub's Windows machine. Without a sound device, everything plays silently. No chapters, subtitles, HLS or stills of HDR video.", "ja": "仮想マシン 1 台の 4D 21.2 (Windows 11 ARM64、x64 エミュレーション、200 % のディスプレイ 1 台) と、GitHub の Windows マシンの tool4d (フォームなし) でテスト済みです。サウンドデバイスがない場合は、すべて無音で再生されます。チャプター、字幕、HLS、HDR 動画の静止画には対応しません。" } },
-    { "state": "none", "name": { "en": "Signed release", "ja": "署名済みリリース" },
-      "text": { "en": "There is none yet. Until then, build the plug-in from source.", "ja": "まだありません。それまではソースからビルドしてください。" } },
+    { "state": "released", "name": { "en": "Signed release", "ja": "署名済みリリース" },
+      "text": { "en": "Version 1.0.0, one bundle for macOS and Windows. The macOS plug-in is signed with a Developer ID and notarized by Apple. The Windows plug-in has an Authenticode signature.", "ja": "バージョン 1.0.0。macOS と Windows で共通のバンドルです。macOS 版は Developer ID で署名し、Apple の公証を受けています。Windows 版には Authenticode 署名があります。" } },
     { "state": "progress", "name": { "en": "Command numbers", "ja": "コマンド番号" },
-      "text": { "en": "Provisional until the first release. Compile your project again when you change the version.", "ja": "最初のリリースまでは暫定です。バージョンを変えた時は、プロジェクトをコンパイルし直してください。" } }
+      "text": { "en": "Not declared final yet. Compile your project again when you change the version of the plug-in.", "ja": "まだ確定していません。プラグインのバージョンを変えた時は、プロジェクトをコンパイルし直してください。" } }
   ],
   "untested": {
     "en": ["Macs with an Intel processor", "Physical Windows computers", "Windows displays at 100 % and 150 %, and displays of different scale", "4D Server", "Printing and print preview", "Typed keys in an area on macOS", "Dropping a file on an area", "Subtitles drawn on the picture on macOS: in our last check the track could be selected, but no text was seen", "HTTPS addresses (HTTP was tested on the same computer)"],
