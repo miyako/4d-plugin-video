@@ -126,6 +126,7 @@ Without an argument, `capture()` takes the **current** frame, unlike the command
 - `FORM SCREENSHOT` and printing do not include the video. Print a picture from `VID Get picture`.
 - No DRM, recording, playlists, external subtitles or gapless loops. A loop pauses for about 0.1 to 0.2 s.
 - Windows: no chapters, no subtitles, no HLS, no stills of HDR video. Mirrored clips are shown as stored.
+- Windows without a sound device (servers, some remote desktops): everything plays silently. If a device is connected later, load the source again to hear it.
 - macOS does not open MKV or WebM. See the [format matrix](FORMAT-MATRIX.md).
 - Live streams cannot seek, step or loop.
 - Opening a URL lets the system follow redirects. On a server, accept approved local files only.

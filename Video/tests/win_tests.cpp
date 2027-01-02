@@ -392,6 +392,61 @@ TEST(play_tracks) {
     CHECK_EQ(a.s->setSubtitlesVisible(true), 11); CHECK_EQ(a.s->seekToChapter(1), 11);
 }
 
+struct Faulty { explicit Faulty(int f) { gFaults = f; } ~Faulty() { gFaults = 0; } };
+
+// A computer without a playback device, as servers and remote desktops can be. The engine alone waits two seconds and refuses audio files.
+TEST(play_without_sound_device) {
+    Faulty none(kFaultNoSound);
+    Live a;
+    auto t0 = SteadyClock::now();
+    CHECK(a.ready("multilingual.mov"));
+    double ms = std::chrono::duration<double, std::milli>(SteadyClock::now() - t0).count();
+    std::printf("  video ready after %.0f ms\n", ms);
+    CHECK(ms < 1800);
+    CHECK(a.s->media()->info.hasAudio);
+    std::vector<int32_t> ids;
+    for (auto& t : a.s->tracks()) if (t.type == TrackType::Audio) ids.push_back(t.id);
+    CHECK_EQ(ids.size(), size_t(2));
+    a.s->seek(1.01, 0); CHECK(a.saw("seeked")); a.take();
+    for (int k = 0; k < 4; ++k) {
+        if (k == 2) { a.s->play(0); CHECK(a.until(State::Playing)); }
+        int32_t want = ids[size_t((k + 1) % 2)], id = 0;
+        CHECK_EQ(a.s->selectTrack(2, want), 0); CHECK(a.saw("trackChange")); a.take();
+        a.s->selectedTrack(2, id); CHECK_EQ(id, want);
+    }
+    double t = a.s->time(); wait(0.5); CHECK(a.s->time() > t + 0.3);
+    loseDevice(a.s->player()); wait(1); CHECK_EQ(a.s->state(), State::Playing); CHECK(a.s->time() > t + 0.5);
+
+    CHECK(a.ready("tagged.mp3")); CHECK(a.s->media()->info.hasAudio); CHECK(!a.s->media()->info.hasVideo);
+    CHECK_EQ(a.s->time(), 0.0);
+    a.s->play(0); CHECK(a.until(State::Playing));
+    wait(0.5); t = a.s->time(); CHECK(t > 0.4); CHECK(t < 0.9);
+    a.s->pause(); wait(0.1); t = a.s->time(); wait(0.2); CHECK_EQ(a.s->time(), t);
+    a.take(); a.s->seek(2, 0); CHECK(a.saw("seeked")); CHECK_EQ(a.s->time(), 2.0); CHECK_EQ(a.s->state(), State::Paused);
+    a.s->play(0); CHECK(a.until(State::Ended, 4)); CHECK(std::fabs(a.s->time() - a.s->duration()) < 1e-3);
+    a.s->play(0); CHECK(a.until(State::Playing)); CHECK(a.s->time() < 0.5);  // again from the start
+    CHECK_EQ(a.s->setRate(2), 0); wait(0.1); t = a.s->time(); wait(0.5); CHECK(std::fabs(a.s->time() - t - 1) < 0.25);
+    CHECK_EQ(a.s->setRate(1), 0); CHECK_EQ(a.s->setRange(0.5, 1), 0); a.s->seek(0.5, 0);
+    CHECK(a.until(State::Ended, 4)); CHECK(std::fabs(a.s->time() - 1) < 1e-3);
+    a.s->setLoop(true); a.s->play(0); wait(1.3); CHECK_EQ(a.s->state(), State::Playing); CHECK(a.s->time() < 1.01);
+}
+
+// A restored engine that needs longer than usual: the paused player has to keep asking for frames, or its seek never completes.
+TEST(play_slow_restore_while_paused) {
+    Faulty slow(kFaultSlowRestore);
+    Live a;
+    CHECK(a.ready("multilingual.mov"));
+    a.s->seek(1.01, 0); CHECK(a.saw("seeked")); wait(0.3); a.take();
+    int32_t id = 0, other = 0; a.s->selectedTrack(2, id);
+    for (auto& t : a.s->tracks()) if (t.type == TrackType::Audio && t.id != id) other = t.id;
+    CHECK_EQ(a.s->selectTrack(2, other), 0);
+    CHECK(a.saw("trackChange")); CHECK_EQ(a.s->state(), State::Paused);
+    CHECK(pump([&] { return a.current() == 30; }, 3));
+    CHECK(a.ready("numbered.mp4")); a.s->seek(3.01, 0); CHECK(a.saw("seeked")); wait(0.3); a.take();
+    loseDevice(a.s->player()); wait(0.1); a.s->seek(2.01, 0);
+    CHECK(a.saw("seeked")); CHECK_EQ(a.s->state(), State::Paused); CHECK(pump([&] { return a.current() == 60; }, 3));
+}
+
 TEST(play_two_players) {
     Live a, b;
     CHECK(a.ready("numbered.mp4")); CHECK(b.ready("numbered.mp4"));

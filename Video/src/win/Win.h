@@ -15,10 +15,13 @@
 #include <mfidl.h>
 #include <mfmediaengine.h>
 #include <mfreadwrite.h>
+#include <mmdeviceapi.h>
 #include <propsys.h>
 #include <wincodec.h>
 #include <wrl/client.h>
 #include <wrl/implements.h>
+
+#include <atomic>
 
 #include "../core/Backend.h"
 
@@ -58,6 +61,9 @@ void inMta(const std::function<void()>& fn);
 // Releases an object on the backend's own thread. Windows' HEVC decoder sometimes takes exactly one second to close.
 void releaseLater(ComPtr<IUnknown> object);
 
+// Whether sound can be played at all. Servers and remote desktops often have no playback device.
+bool hasSoundDevice();
+
 inline double seconds(LONGLONG hundredNanoseconds) { return double(hundredNanoseconds) / 1e7; }
 inline LONGLONG ticks(double seconds) { return LONGLONG(std::llround(seconds * 1e7)); }
 
@@ -78,7 +84,8 @@ struct WinReader : IReader {
 };
 
 ErrorInfo openMediaSource(const SourceDesc&, const Cancel&, ComPtr<IMFMediaSource>&);  // the caller shuts it down
-ComPtr<IMFMediaSource> withOneAudio(ComPtr<IMFMediaSource>, DWORD audioStream);
+constexpr DWORD kNoStream = DWORD(-1);
+ComPtr<IMFMediaSource> withOneAudio(ComPtr<IMFMediaSource>, DWORD audioStream);  // kNoStream: no sound
 ComPtr<IUnknown> extensionFor(ComPtr<IMFMediaSource>);  // for MF_MEDIA_ENGINE_EXTENSION
 ErrorInfo openWinReader(const SourceDesc&, const Cancel&, std::shared_ptr<IReader>&, Media&);
 // Copies BGRA pixels, scaled to exactly width x height.
@@ -89,6 +96,9 @@ ErrorInfo wicFactory(ComPtr<IWICImagingFactory>&);
 using OnWindowThread = std::function<void(HWND window, std::function<void()> fn)>;
 std::shared_ptr<IPlayer> createWinPlayer(std::weak_ptr<IPlayerSink>);
 void loseDevice(const std::shared_ptr<IPlayer>&);  // for tests: acts as if the graphics device had been removed
+// For tests: conditions of other computers. Never set by the plug-in.
+enum Fault { kFaultNoSound = 1, kFaultSlowRestore = 2 };  // no playback device; a restored engine is slow with its first picture
+extern std::atomic<int> gFaults;
 std::shared_ptr<ISurface> createWinSurface(HWND host, std::weak_ptr<IPlayerSink>, std::shared_ptr<IPlayer>, const OnWindowThread&);
 std::shared_ptr<IBackend> createWinBackend(OnWindowThread);
 
