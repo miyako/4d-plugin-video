@@ -1,7 +1,20 @@
 # Gate 0 throw-away plug-in. Its command names, tokens and selectors are not the public API.
 cmake_minimum_required(VERSION 3.20)
-project(VideoProbe LANGUAGES C CXX OBJCXX)
+project(VideoProbe LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
+if(WIN32)  # only the window capture, straight into the product's test project
+  set(API "${CMAKE_CURRENT_SOURCE_DIR}/../../4D-Plugin-SDK/4D Plugin API")
+  set(OUT "${CMAKE_CURRENT_SOURCE_DIR}/../../Video/Video-test/Plugins/VideoProbe.bundle/Contents/Windows64")
+  add_library(VideoProbe SHARED probe_win.cpp "${API}/4DPluginAPI.c")
+  set_source_files_properties("${API}/4DPluginAPI.c" PROPERTIES LANGUAGE CXX)
+  target_compile_definitions(VideoProbe PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00 NOMINMAX)
+  target_include_directories(VideoProbe PRIVATE "${API}")
+  target_link_libraries(VideoProbe PRIVATE user32 gdi32 ole32 windowscodecs)
+  set_target_properties(VideoProbe PROPERTIES SUFFIX ".4DX" LINK_FLAGS "/DEF:\"${API}/4DPluginAPI.def\"" MSVC_RUNTIME_LIBRARY MultiThreaded
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${OUT}" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${OUT}")
+  return()
+endif()
+enable_language(OBJCXX)
 set(CMAKE_OBJCXX_STANDARD 20)
 set(SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../4D-Plugin-SDK/4D Plugin API")
 set(RES manifest.json)

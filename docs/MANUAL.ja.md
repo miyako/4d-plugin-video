@@ -4,7 +4,7 @@
 
 フォームエリアで動画と音声を再生し、フォームなしでもフレーム、タグ、トラックを読み取ります。macOS では AVFoundation、Windows では Media Foundation を使い、コーデックは同梱しません。
 
-> **現状** macOS: Apple シリコン上の 4D 21.3 と 4D 21 R5 (Liquid Glass) でテスト済み。Windows: コンパイルでき、tool4d 21.1 で読み込めますが、4D のテストにはまだ合格しておらず、フォーム上では一度も試していません。署名済みのリリースはまだありません。
+> **現状** macOS: Apple シリコン上の 4D 21.3 と 4D 21 R5 (Liquid Glass) でテスト済み。Windows: 仮想マシン 1 台の 4D 21.2 でテスト済み。署名済みのリリースはまだありません。
 
 ## インストール
 
@@ -125,6 +125,7 @@ $error:=$v.dispose()
 - 動画は、エリアに重なる 4D オブジェクトの上に表示されます。コントロールは横に配置してください。
 - `FORM SCREENSHOT` と印刷に動画は含まれません。`VID Get picture` のピクチャーを印刷してください。
 - DRM、録画、プレイリスト、外部字幕、継ぎ目のないループには対応しません。ループ時に約 0.1 から 0.2 秒止まります。
+- Windows: チャプター、字幕、HLS、HDR 動画の静止画には対応しません。反転指定のある動画は元の向きで表示されます。
 - macOS は MKV と WebM を開けません。[フォーマット表](FORMAT-MATRIX.md) (英語) を参照してください。
 - ライブ配信では移動、コマ送り、ループができません。
 - URL を開くとシステムがリダイレクトに従います。サーバーでは承認済みのローカルファイルだけを受け付けてください。
@@ -151,6 +152,15 @@ cmake -S Video -B Video/build && cmake --build Video/build --parallel 4
 ```
 ```bash
 ctest --test-dir Video/build --output-on-failure
+```
+
+Windows では Visual Studio 2022 と付属の Clang ツールを使います:
+
+```powershell
+cmake -S Video -B Video/build -G "Visual Studio 17 2022" -A x64 -T ClangCL; cmake --build Video/build --config Release
+```
+```powershell
+ctest --test-dir Video/build -C Release --output-on-failure
 ```
 
 バンドルは `Video/Video-test/Plugins` に作成されます。コマンドの変更は `commands.json` だけで行い、`python3 tools/gen_bindings.py` を実行してください。

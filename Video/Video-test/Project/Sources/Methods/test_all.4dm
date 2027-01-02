@@ -6,7 +6,7 @@ var $c : Collection
 var $p; $q : Picture
 var $signal : 4D.Signal
 var $movie; $vfr; $out; $t : Text
-var $ok : Boolean
+var $ok; $chapters : Boolean
 ON ERR CALL("test_error"; ek global)
 Use (Storage)
 	Storage.test:=New shared object("count"; 0; "failed"; 0)
@@ -56,10 +56,11 @@ test_check(($info.width=640) & ($info.height=360) & ($info.videoCodec="h264") & 
 test_check(OB Is defined($info; "hardwareDecoding") & ($info.hardwareDecoding=Null); "null flag")
 test_check(Abs(VID Get duration($a)-10)<0.01; "duration")
 $c:=VID Get tracks($a)
-test_check(($c.length=2) & ($c[1].type="audio"); "tracks")
-test_check(VID Get selected track($a; VID track audio)=$c[1].id; "selected track")
+test_check(($c.length=2) & ($c.query("type = :1"; "audio").length=1); "tracks")
+test_check(VID Get selected track($a; VID track audio)=$c.query("type = :1"; "audio")[0].id; "selected track")
+$chapters:=VID Get capabilities.features.chapters
 test_check(VID Get chapters($a).length=0; "no chapters")
-test_check((VID Get last error(0).code=0); "no chapters is a success")
+test_check(VID Get last error(0).code=($chapters ? 0 : VID err unsupported); "no chapters is a success, unless the platform cannot read them")
 
 // Cursor, frames
 test_check(VID SEEK($a; 11)=VID err out of range; "seek out of range")
@@ -96,14 +97,19 @@ test_check(VID SET SOURCE($b; test_media("tagged.mp3"))=0; "mp3")
 test_check(Picture size(VID Get artwork($b))>0; "artwork")
 test_check(VID SET SOURCE($b; test_media("multilingual.mov"))=0; "mov")
 $c:=VID Get chapters($b)
-test_check(($c.length=3) & ($c[1].title="第二章"); "chapters")
-test_check(VID SEEK TO CHAPTER($b; 3)=0; "chapter")
-test_check(VID Get time($b)=4; "chapter time")
+If ($chapters)
+	test_check(($c.length=3) & ($c[1].title="第二章"); "chapters")
+	test_check(VID SEEK TO CHAPTER($b; 3)=0; "chapter")
+	test_check(VID Get time($b)=4; "chapter time")
+Else 
+	test_check($c.length=0; "no chapters here")
+	test_check(VID SEEK TO CHAPTER($b; 3)=VID err unsupported; "chapter")
+End if 
 test_check(VID SELECT TRACK($b; VID track audio; 99)=VID err invalid parameter; "unknown track")
 $o:=VID Probe file(test_media("rotated.mov"); New object("timeout"; 5))
 test_check(($o.rotation=90) & ($o.width=360); "probe")
 $o:=VID Probe file(test_media("corrupt.mp4"))
-test_check(OB Is empty($o) & (VID Get last error(0).code=VID err backend); "corrupt file")
+test_check(OB Is empty($o) & (VID Get last error(0).code=(Is macOS ? VID err backend : VID err unsupported container)); "corrupt file")
 
 // Lifetime
 test_check(VID CLEAR($b)=0; "clear")

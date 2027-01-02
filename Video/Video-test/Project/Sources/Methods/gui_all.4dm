@@ -6,7 +6,7 @@ Use (Storage)
 	Storage.movie:=New shared object("path"; test_media("numbered.mp4"))
 End use 
 $f:=New object("movie"; test_media("numbered.mp4"); "quick"; False; "closeOnEnd"; False)
-$f.dir:=Folder(Folder(fk database folder).platformPath; fk platform path).parent.parent.folder("gate0/evidence/macos/plugin").path
+$f.dir:=Folder(Folder(fk database folder).platformPath; fk platform path).parent.parent.folder("gate0/evidence/"+(Is macOS ? "macos" : "windows")+"/plugin").path
 $w:=Open form window("Player"; Plain form window; 200; 120)
 DIALOG("Player"; $f)
 CLOSE WINDOW($w)

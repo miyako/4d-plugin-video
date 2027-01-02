@@ -43,7 +43,7 @@ if(APPLE)
   target_link_libraries(videonative PUBLIC videocore "-framework AppKit" "-framework AVFoundation" "-framework CoreImage" "-framework CoreMedia" "-framework CoreVideo"
     "-framework ImageIO" "-framework QuartzCore" "-framework VideoToolbox" "-framework CoreGraphics" "-framework CoreServices")
 elseif(WIN32)
-  add_library(videonative STATIC src/win/WinReader.cpp src/win/WinBackend.cpp src/win/WinPlayer.cpp)
+  add_library(videonative STATIC src/win/WinReader.cpp src/win/WinBackend.cpp src/win/WinPlayer.cpp src/win/WinTrack.cpp)
   target_compile_definitions(videonative PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
   # Media Foundation, Direct3D and Direct2D are loaded at run time. mfuuid and dxguid only hold identifiers.
   target_link_libraries(videonative PUBLIC videocore mfuuid dxguid uuid windowscodecs ole32 oleaut32 shell32 user32 gdi32 advapi32)
@@ -70,6 +70,22 @@ if(APPLE)
     add_test(NAME mac_${group} COMMAND mac_tests ${group}_)
     set_tests_properties(mac_${group} PROPERTIES TIMEOUT 120)
   endforeach()
+endif()
+
+if(WIN32)
+  add_executable(win_tests tests/win_tests.cpp)
+  target_compile_definitions(win_tests PRIVATE _CRT_SECURE_NO_WARNINGS _WIN32_WINNT=0x0A00 WINVER=0x0A00 FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../Samples/Fixtures/media" HLS_NAME="index.m3u8")
+  target_link_libraries(win_tests PRIVATE videonative psapi)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME win_net COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/media_server.py" "${CMAKE_CURRENT_SOURCE_DIR}/../Samples/Fixtures/media" $<TARGET_FILE:win_tests> net_)
+    set_tests_properties(win_net PROPERTIES TIMEOUT 120)
+  endif()
+  foreach(group read frame play surface speed cycle loop)
+    add_test(NAME win_${group} COMMAND win_tests ${group}_)
+    set_tests_properties(win_${group} PROPERTIES TIMEOUT 120)
+  endforeach()
+  set_tests_properties(win_surface win_play win_speed win_loop PROPERTIES RUN_SERIAL TRUE)  # windows are read back from the screen; clocks are measured
 endif()
 
 # The plug-in. Its bundle goes straight into the test project.
@@ -101,11 +117,11 @@ if(APPLE)
   target_link_libraries(Video PRIVATE videonative "-Wl,-dead_strip" "-Wl,-exported_symbol,_FourDPackex")
 elseif(WIN32)
   add_library(Video SHARED ${PLUGIN_SOURCES} src/4d/HostWin.cpp)
-  set(PLUGIN_BIN "${PLUGIN_OUT}/Video/Contents/Windows64")
+  set(PLUGIN_BIN "${PLUGIN_OUT}/Video.bundle/Contents/Windows64")
   set_target_properties(Video PROPERTIES SUFFIX ".4DX" LINK_FLAGS "/DEF:\"${SDK_DIR}/4DPluginAPI.def\" /OPT:REF /OPT:ICF"
     RUNTIME_OUTPUT_DIRECTORY "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${PLUGIN_BIN}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PLUGIN_BIN}")
-  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video/Contents/Resources"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video/Contents/Resources")
+  add_custom_command(TARGET Video POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${PLUGIN_OUT}/Video.bundle/Contents/Resources"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${PLUGIN_OUT}/Video.bundle/Contents/Resources")
   target_link_libraries(Video PRIVATE videonative)
 else()
   message(FATAL_ERROR "Only macOS and Windows plug-ins are supported")

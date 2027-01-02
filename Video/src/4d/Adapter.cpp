@@ -77,6 +77,15 @@ static PA_CollectionRef makeCollection(const Array& a) {
     return r;
 }
 
+// OB Get type. The SDK's PA_GetObjectPropertyType passes uninitialized variables; a stray filler byte then makes 4D take them for
+// operators, which crashes 4D 21.2 on Windows.
+static PA_VariableKind kindOf(PA_ObjectRef o, PA_Unistring* key) {
+    PA_Variable args[2] = {};
+    PA_SetObjectVariable(&args[0], o);
+    PA_SetStringVariable(&args[1], key);
+    return PA_VariableKind(PA_GetLongintVariable(PA_ExecuteCommandByID(1230, args, 2)));
+}
+
 // Option objects are flat. Any other value type becomes an empty Array, which the core rejects.
 static Object readObject(PA_ObjectRef o) {
     Object out;
@@ -92,7 +101,7 @@ static Object readObject(PA_ObjectRef o) {
             PA_Unistring key = PA_GetStringVariable(k);
             std::string name = toUtf8(&key);
             Value v = Array{};
-            switch (PA_GetObjectPropertyType(o, &key)) {
+            switch (kindOf(o, &key)) {
                 case eVK_Boolean: { PA_Variable x = PA_GetObjectProperty(o, &key); v = PA_GetBooleanVariable(x) != 0; break; }
                 case eVK_Real: case eVK_Longint: case eVK_Integer: {
                     PA_Variable x = PA_GetObjectProperty(o, &key);
