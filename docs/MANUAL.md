@@ -4,7 +4,7 @@ English | [日本語](MANUAL.ja.md) | [Command reference](COMMANDS.md)
 
 Plays video and audio in a form area and reads frames, tags and tracks without a form. It uses AVFoundation on macOS and Media Foundation on Windows, and ships no codecs.
 
-> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: the code is written but has never been compiled or run. There is no signed release yet.
+> **Status.** macOS: tested with 4D 21.3 and 4D 21 R5 (Liquid Glass) on Apple silicon. Windows: the plug-in compiles and loads in tool4d 21.1, but does not pass its 4D test yet and has never been tried in a form. There is no signed release yet.
 
 ## Install
 
