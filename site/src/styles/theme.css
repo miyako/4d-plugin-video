@@ -70,7 +70,7 @@ body { overflow-x: clip; }
 .status p { margin: 0.2rem 0 0 !important; color: var(--sl-color-gray-2); font-size: 0.95rem; }
 .status strong { color: var(--sl-color-white); }
 .state { font-size: 0.875rem; font-weight: 600; padding-top: 0.1rem; }
-.state.tested { color: var(--ok); } .state.progress { color: var(--wait); } .state.none { color: var(--no); }
+.state.released, .state.tested { color: var(--ok); } .state.progress { color: var(--wait); } .state.none { color: var(--no); }
 @media (max-width: 36rem) { .status li { grid-template-columns: 1fr; gap: 0.25rem; } }
 
 /* Plain link lists */

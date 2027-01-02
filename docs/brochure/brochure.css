@@ -42,7 +42,7 @@ pre .v { color: #ffb347; } pre .c { color: #98a0b0; } pre .s { color: #7fd6f3; }
 table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 4mm; } td { padding: 2.1mm 3mm 2.1mm 0; border-bottom: 0.3mm solid #dde1e8; vertical-align: top; } td:first-child { font-weight: 600; color: #10131a; white-space: nowrap; }
 ul { list-style: none; } .plain li { padding: 2mm 0; border-bottom: 0.3mm solid #dde1e8; }
 .status li { display: grid; grid-template-columns: 30mm 1fr; padding: 3.6mm 0; border-bottom: 0.3mm solid #333947; } .status strong { color: #fff; font-size: 11pt; }
-.state { font-weight: 600; font-size: 9.5pt; } .tested { color: #7ddc9a; } .progress { color: #ffb347; } .none { color: #b6bcc9; }
+.state { font-weight: 600; font-size: 9.5pt; } .released, .tested { color: #7ddc9a; } .progress { color: #ffb347; } .none { color: #b6bcc9; }
 .untested { columns: 2; column-gap: 10mm; margin-top: 3mm; font-size: 9pt; } .untested li { break-inside: avoid; padding: 1mm 0 1mm 4mm; text-indent: -4mm; } .untested li::before { content: '–\2002'; }
 a { color: inherit; } .ink a { color: #ffb347; }
 .fine { position: absolute; left: 18mm; right: 18mm; bottom: 17mm; font-size: 7.5pt; line-height: 1.6; color: #98a0b0; }

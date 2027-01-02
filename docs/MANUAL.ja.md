@@ -4,7 +4,7 @@
 
 フォームエリアで動画と音声を再生し、フォームなしでもフレーム、タグ、トラックを読み取ります。macOS では AVFoundation、Windows では Media Foundation を使い、コーデックは同梱しません。
 
-> **現状** macOS: Apple シリコン上の 4D 21.3 と 4D 21 R5 (Liquid Glass) でテスト済み。Windows: 仮想マシン 1 台の 4D 21.2 でテスト済み。署名済みのリリースはまだありません。
+> **現状** macOS: Apple シリコン上の 4D 21.3 と 4D 21 R5 (Liquid Glass) でテスト済み。Windows: 仮想マシン 1 台の 4D 21.2 でテスト済み。[バージョン 1.0.0](https://github.com/miyako/4d-plugin-video/releases/tag/v1.0.0) は両プラットフォームとも署名済みです。
 
 ## インストール
 
