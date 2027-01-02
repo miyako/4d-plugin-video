@@ -3,21 +3,21 @@
   "updated": "2027-01-02",
   "release": null,
   "short": {
-    "en": "In development. Tested on macOS, Windows in progress, no signed release yet.",
-    "ja": "開発中です。macOS でテスト済み、Windows は作業中、署名済みのリリースはまだありません。"
+    "en": "In development. Tested on macOS and on one Windows virtual machine. No signed release yet.",
+    "ja": "開発中です。macOS と、Windows の仮想マシン 1 台でテスト済み。署名済みのリリースはまだありません。"
   },
   "items": [
     { "state": "tested", "name": { "en": "macOS, Apple silicon", "ja": "macOS (Apple シリコン)" },
       "text": { "en": "Tested with 4D 21.3 and with 4D 21 R5 and its Liquid Glass look.", "ja": "4D 21.3 と、Liquid Glass 表示の 4D 21 R5 でテスト済みです。" } },
-    { "state": "progress", "name": { "en": "Windows x64", "ja": "Windows x64" },
-      "text": { "en": "Compiles and loads in tool4d 21.1. It does not pass its 4D test yet and has never been tried in a form.", "ja": "コンパイルでき、tool4d 21.1 で読み込めます。4D のテストにはまだ合格しておらず、フォーム上では一度も試していません。" } },
+    { "state": "tested", "name": { "en": "Windows x64", "ja": "Windows x64" },
+      "text": { "en": "Tested with 4D 21.2 on one virtual machine: Windows 11 ARM64 running the x64 plug-in in emulation, with one display at 200 %. No chapters, subtitles, HLS or stills of HDR video.", "ja": "仮想マシン 1 台の 4D 21.2 でテスト済みです (Windows 11 ARM64 で x64 版をエミュレーション実行、200 % のディスプレイ 1 台)。チャプター、字幕、HLS、HDR 動画の静止画には対応しません。" } },
     { "state": "none", "name": { "en": "Signed release", "ja": "署名済みリリース" },
       "text": { "en": "There is none yet. Until then, build the plug-in from source.", "ja": "まだありません。それまではソースからビルドしてください。" } },
     { "state": "progress", "name": { "en": "Command numbers", "ja": "コマンド番号" },
       "text": { "en": "Provisional until the first release. Compile your project again when you change the version.", "ja": "最初のリリースまでは暫定です。バージョンを変えた時は、プロジェクトをコンパイルし直してください。" } }
   ],
   "untested": {
-    "en": ["Macs with an Intel processor", "4D Server", "Printing and print preview", "Typed keys in an area", "Dropping a file on an area", "Subtitles drawn on the picture: in our last check the track could be selected, but no text was seen", "HTTPS addresses (HTTP was tested on the same computer)"],
-    "ja": ["Intel プロセッサーの Mac", "4D Server", "印刷と印刷プレビュー", "エリアでのキー入力", "エリアへのファイルのドロップ", "画面上の字幕の描画 (最後の確認では、トラックは選択できたものの文字は表示されませんでした)", "HTTPS アドレス (HTTP は同じコンピューター上でテスト済み)"]
+    "en": ["Macs with an Intel processor", "Physical Windows computers", "Windows displays at 100 % and 150 %, and displays of different scale", "4D Server", "Printing and print preview", "Typed keys in an area on macOS", "Dropping a file on an area", "Subtitles drawn on the picture on macOS: in our last check the track could be selected, but no text was seen", "HTTPS addresses (HTTP was tested on the same computer)"],
+    "ja": ["Intel プロセッサーの Mac", "実機の Windows コンピューター", "Windows の 100 % と 150 % の表示、倍率の異なる複数のディスプレイ", "4D Server", "印刷と印刷プレビュー", "macOS でのエリアへのキー入力", "エリアへのファイルのドロップ", "macOS での画面上の字幕の描画 (最後の確認では、トラックは選択できたものの文字は表示されませんでした)", "HTTPS アドレス (HTTP は同じコンピューター上でテスト済み)"]
   }
 }

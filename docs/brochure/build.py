@@ -70,7 +70,7 @@ def page_html(lang):
         css=(HERE / "brochure.css").as_uri(), art=(HERE / "images/art").as_uri(), shots=(ROOT / f"site/src/assets/shots/{lang}").as_uri(),
         short=esc(status["short"][lang]), updated=esc(status["updated"]), github=GITHUB, github_short=GITHUB.removeprefix("https://"),
         facts="".join(f"<div><strong>{esc(a)}</strong>{esc(b)}</div>" for a, b in t["p2l"]),
-        formats="".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["p7rows"]),
+        formats="<tr>" + "".join(f"<th>{esc(c)}</th>" for c in t["p7head"]) + "</tr>" + "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["p7rows"]),
         good="".join(f"<li>{esc(x)}</li>" for x in t["p7l"]),
         commands="".join(f"<section><h3>{esc(names[k])}</h3>" + "".join(f"<p>{esc(n)}</p>" for n in g) + "</section>" for k, g in grouped.items()),
         status="".join(f'<li><span class="state {i["state"]}">{esc(t["states"][i["state"]])}</span><div><strong>{esc(i["name"][lang])}</strong><p>{esc(i["text"][lang])}</p></div></li>' for i in status["items"]),

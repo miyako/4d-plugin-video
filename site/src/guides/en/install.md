@@ -11,5 +11,5 @@ The **Video** themes appear in the Explorer, and **Video** in the list of plug-i
 ## Requirements
 
 - 4D 21. See [what was tested](../../../status/).
-- macOS 11 or later is the build target. The tests ran on macOS 15 and 27.
-- No codec pack and no helper program. What can be played depends on the system: see [formats](../../reference/formats/).
+- macOS 11 or later is the build target. The tests ran on macOS 15 and 27, and on Windows 11.
+- No helper program. On Windows, HEVC, AV1 and VP9 need extensions from the Microsoft Store. What can be played depends on the system: see [formats](../../reference/formats/).

@@ -151,15 +151,15 @@ export const notes = {
     code: '$tracks:=VID Get tracks($a).query("type = :1 and language = :2"; "audio"; "ja")\nIf ($tracks.length>0)\n\t$e:=VID SELECT TRACK($a; VID track audio; $tracks[0].id)\nEnd if' },
   'VID Get selected track': { en: ['Returns the `id` of the [Track](../../reference/objects/#track).'], ja: ['[Track](../../reference/objects/#track) の `id` を返します。'], code: '$id:=VID Get selected track($a; VID track audio)' },
   'VID SET SUBTITLES VISIBLE': {
-    en: ['Uses the last selected subtitle track, else the default one, else the first. A file without subtitles returns 11.'],
-    ja: ['最後に選択した字幕トラック、なければ既定のもの、なければ最初のものを使います。字幕のないファイルには 11 を返します。'],
+    en: ['Uses the last selected subtitle track, else the default one, else the first. A file without subtitles returns 11, and so does every file on Windows.'],
+    ja: ['最後に選択した字幕トラック、なければ既定のもの、なければ最初のものを使います。字幕のないファイルには 11 を返します。Windows ではすべてのファイルで 11 になります。'],
     code: '$e:=VID SET SUBTITLES VISIBLE($a; True)' },
   'VID Get subtitles visible': { en: ['Says that subtitles are on, not that a line is on screen now.'], ja: ['字幕がオンであることを示します。今、字幕が表示されているという意味ではありません。'], code: '$on:=(VID Get subtitles visible($a)=1)' },
   'VID Get chapters': {
-    en: ['Each element is a [Chapter](../../reference/objects/#chapter). An empty collection without an error means that the file has none.'],
-    ja: ['各要素は [Chapter](../../reference/objects/#chapter) です。エラーのない空のコレクションは、チャプターがないことを示します。'],
+    en: ['Each element is a [Chapter](../../reference/objects/#chapter). An empty collection without an error means that the file has none.', 'Not available on Windows: the collection is empty and `VID Get last error` gives 11.'],
+    ja: ['各要素は [Chapter](../../reference/objects/#chapter) です。エラーのない空のコレクションは、チャプターがないことを示します。', 'Windows では使えません。コレクションは空で、`VID Get last error` は 11 です。'],
     code: 'For each ($chapter; VID Get chapters($a))\n\t$text:=$text+$chapter.title+Char(Carriage return)\nEnd for each' },
-  'VID SEEK TO CHAPTER': { en: ['An exact seek: `seeked` confirms it. A number without a chapter returns 2.'], ja: ['正確に移動し、`seeked` が完了を伝えます。存在しない番号には 2 を返します。'], code: '$e:=VID SEEK TO CHAPTER($a; 1)' },
+  'VID SEEK TO CHAPTER': { en: ['An exact seek: `seeked` confirms it. A number without a chapter returns 2. On Windows the command always returns 11 once the media is ready.'], ja: ['正確に移動し、`seeked` が完了を伝えます。存在しない番号には 2 を返します。Windows では、メディアの準備ができた後は常に 11 を返します。'], code: '$e:=VID SEEK TO CHAPTER($a; 1)' },
   'VID Get tags': {
     en: ['Returns [Tags](../../reference/objects/#tags). The common fields are always there, empty when the file has no such tag; `raw` holds the tags as the file names them.'],
     ja: ['[Tags](../../reference/objects/#tags) を返します。共通の属性は常に存在し、タグがなければ空です。`raw` にはファイル内の名前のままのタグが入ります。'],
@@ -167,8 +167,8 @@ export const notes = {
   'VID Get file tags': { en: ['For one value from one file. To read several things, open the file once in an offscreen session.'], ja: ['1 つのファイルから 1 度だけ読む時に使います。複数の情報を読む時は、オフスクリーンセッションでファイルを 1 度だけ開いてください。'], code: '$tags:=VID Get file tags($path)' },
   'VID Get artwork': { en: ['The embedded image itself, such as an album cover. Images over 16 MiB return 14.'], ja: ['アルバムカバーなど、埋め込まれた画像そのものです。16 MiB を超える画像には 14 を返します。'], code: '$picture:=VID Get artwork($a)' },
   'VID Get picture': {
-    en: ['The player does not move or pause. The picture is upright, in display proportions, without subtitles or bars.', 'With a width and a height, the picture fits inside them. With one of them, the other follows.', 'For an audio file the result is its artwork, else error 9. At or after the end: error 8.'],
-    ja: ['プレーヤーは移動も停止もしません。ピクチャーは正しい向きと表示の縦横比で、字幕や余白を含みません。', '幅と高さを指定すると、その中に収まる大きさになります。一方だけを指定すると、もう一方は比率に従います。', '音声ファイルではアートワークを返し、なければエラー 9 です。終わり以降の時間はエラー 8 です。'],
+    en: ['The player does not move or pause. The picture is upright, in display proportions, without subtitles or bars.', 'With a width and a height, the picture fits inside them. With one of them, the other follows.', 'For an audio file the result is its artwork, else error 9. At or after the end: error 8.', 'On Windows a frame of HDR video gives error 11.'],
+    ja: ['プレーヤーは移動も停止もしません。ピクチャーは正しい向きと表示の縦横比で、字幕や余白を含みません。', '幅と高さを指定すると、その中に収まる大きさになります。一方だけを指定すると、もう一方は比率に従います。', '音声ファイルではアートワークを返し、なければエラー 9 です。終わり以降の時間はエラー 8 です。', 'Windows では、HDR 動画のフレームはエラー 11 になります。'],
     code: '$picture:=VID Get picture($a; VID current time)\n$picture:=VID Get picture($a; 12.5; 320; 180)' },
   'VID Get file picture': { en: ['Opens and closes the file for one frame. For many frames, use an offscreen session.'], ja: ['1 フレームのためにファイルを開いて閉じます。多くのフレームを取得する時はオフスクリーンセッションを使ってください。'], code: '$picture:=VID Get file picture($path; 3; 320; 180)' },
   'VID CAPTURE TO FILE': {
@@ -199,10 +199,10 @@ export const errors = [
   { en: 'Wait for the `ready` event.', ja: '`ready` イベントを待つ。' },
   { en: 'Stay inside the range, and below the duration.', ja: '範囲の中で、長さより小さい値にする。' },
   { en: 'There is no frame, or an audio file has no artwork.', ja: 'フレームがない、または音声ファイルにアートワークがない。' },
-  { en: 'The file is often damaged. `nativeMessage` has the words of the system.', ja: '多くの場合はファイルの破損。`nativeMessage` にシステムのメッセージが入る。' },
+  { en: 'The file is often damaged (on Windows, a damaged file can also give 4). `nativeMessage` has the words of the system.', ja: '多くの場合はファイルの破損 (Windows では 4 になることもある)。`nativeMessage` にシステムのメッセージが入る。' },
   { en: 'Not possible for this kind of area or media. See the [limits](../../guide/limits/).', ja: 'この種類のエリアまたはメディアではできない。[制限](../../guide/limits/)を参照。' },
   { en: 'Check the connection, or give a longer `timeout`.', ja: '接続を確認するか、`timeout` を長くする。' },
-  { en: 'Check permissions, the network or the destination. A server must support byte ranges.', ja: '権限、ネットワーク、保存先を確認する。サーバーはバイト範囲に対応している必要がある。' },
+  { en: 'Check permissions, the network or the destination. On macOS, a server must support byte ranges.', ja: '権限、ネットワーク、保存先を確認する。macOS では、サーバーがバイト範囲に対応している必要がある。' },
   { en: 'Ask for a smaller picture, or wait for running work.', ja: '小さいピクチャーを要求するか、実行中の処理を待つ。' },
   { en: 'Another source, a clear or a close came first.', ja: '別のソース、消去、または閉じる処理が先に行われた。' },
 ];

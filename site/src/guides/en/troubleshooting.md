@@ -14,4 +14,4 @@ All codes are on the [error page](../../reference/errors/).
 
 **A printed form has an empty frame.** Put a picture from `VID Get picture` on the form and print that.
 
-**An address fails with error 13.** The server must be reachable and must support byte ranges.
+**An address fails with error 13.** The server must be reachable and, for macOS, must support byte ranges.

@@ -159,25 +159,36 @@ for (const lang of LANGS) {
   // ---- Formats: the table of docs/FORMAT-MATRIX.md, in fewer columns
   {
     const src = read('docs/FORMAT-MATRIX.md');
-    const rows = [...src.matchAll(/^\| `([^`]+)` \|(.*)\|$/gm)].map((m) => [m[1], ...m[2].split(' | ').map((x) => x.trim())]);
-    need(rows.length >= 15 && /macOS 15\.7\.3, Apple M3/.test(src), 'docs/FORMAT-MATRIX.md has another shape');
+    const table = (md) => [...md.matchAll(/^\| `([^`]+)` \|(.*)\|$/gm)].map((m) => [m[1], ...m[2].split('|').map((x) => x.trim())]);
+    const [macPart, winPart] = src.split(/^## Windows 11/m);
+    const rows = { mac: table(macPart), win: table(winPart ?? '') };
+    need(rows.mac.length >= 15 && rows.win.length >= 15 && /macOS 15\.7\.3, Apple M3/.test(macPart), 'docs/FORMAT-MATRIX.md has another shape');
     const names = { 'numbered.mp4': L('MP4', 'MP4'), 'hevc_hlg.mov': L('QuickTime, HDR (HLG)', 'QuickTime、HDR (HLG)'), 'prores.mov': 'QuickTime', 'av1.mp4': 'MP4', 'mjpeg.avi': 'AVI', 'tagged.m4a': 'M4A', 'tagged.mp3': 'MP3', 'art.flac': 'FLAC', 'pcm.wav': 'WAV', 'h264.mkv': 'MKV', 'vp9_opus.webm': 'WebM' };
     const codec = { 'h264.mkv': 'h264', 'vp9_opus.webm': 'vp9, opus' };
     const yes = (v) => (v === 'yes' ? L('Yes', '可') : L('No', '不可'));
-    const b = [L('The plug-in plays what the system can play. The table is the result of a test on one Mac, an M3 with macOS 15.7.3; another Mac can differ.', 'プラグインが再生できるのは、システムが再生できる形式です。次の表は 1 台の Mac (M3、macOS 15.7.3) でのテスト結果で、ほかの Mac では異なる場合があります。'), '',
-      '## macOS', '', L('| File | Codecs | Opens | Plays | Exact frames |', '| ファイル | コーデック | 開く | 再生 | 正確なフレーム |'), '|---|---|---|---|---|'];
-    for (const [f, n] of Object.entries(names)) {
-      const r = rows.find((x) => x[0] === f); need(r, `FORMAT-MATRIX.md lacks ${f}`); if (!r) continue;
-      b.push(`| ${n} | ${(codec[f] ?? r[2]).replace(/ \+ /g, ', ')} | ${yes(r[3])} | ${yes(r[4])} | ${/^frame/.test(r[5]) ? L('Yes', '可') : r[3] === 'yes' ? L('Audio', '音声') : '–'} |`);
-    }
-    b.push('', L('MKV and WebM are refused whatever they contain: error 4. The file extension must match the format, and a damaged file gives error 10. AV1 needs a Mac that can decode it.', 'MKV と WebM は内容に関係なく開けません (エラー 4)。拡張子は形式と一致している必要があり、破損したファイルはエラー 10 になります。AV1 には、デコードに対応した Mac が必要です。'), '',
+    const grid = (system) => {
+      const t = [L('| File | Codecs | Opens | Plays | Exact frames |', '| ファイル | コーデック | 開く | 再生 | 正確なフレーム |'), '|---|---|---|---|---|'];
+      for (const [f, n] of Object.entries(names)) {
+        const r = rows[system].find((x) => x[0] === f), m = rows.mac.find((x) => x[0] === f);
+        need(r && m, `FORMAT-MATRIX.md lacks ${f} (${system})`); if (!r || !m) continue;
+        t.push(`| ${n} | ${(codec[f] ?? m[2]).replace(/ \+ /g, ', ')} | ${yes(r[3])} | ${yes(r[4])} | ${/^frame \d/.test(r[5]) ? L('Yes', '可') : /^frame error/.test(r[5]) ? L('No', '不可') : r[3] === 'yes' ? L('Audio', '音声') : '–'} |`);
+      }
+      return t;
+    };
+    const b = [L('The plug-in uses the media engine of the system, so the formats differ between macOS and Windows. Both tables are test results of one computer; another one can differ.', 'プラグインはシステムのメディア機能を使うため、対応形式は macOS と Windows で異なります。どちらの表も 1 台のコンピューターでのテスト結果で、ほかの環境では異なる場合があります。'), '',
+      '## macOS', '', L('An M3 with macOS 15.7.3.', 'M3、macOS 15.7.3。'), '', ...grid('mac'), '',
+      L('MKV and WebM are refused whatever they contain: error 4. The file extension must match the format, and a damaged file gives error 10. AV1 needs a Mac that can decode it.', 'MKV と WebM は内容に関係なく開けません (エラー 4)。拡張子は形式と一致している必要があり、破損したファイルはエラー 10 になります。AV1 には、デコードに対応した Mac が必要です。'), '',
       L('Rotated, mirrored and non-square-pixel video is shown, and captured, the right way up. HDR stills are converted to standard range.', '回転、反転、非正方形ピクセルの動画は、正しい向きと比率で表示、キャプチャーされます。HDR の静止画は標準の範囲に変換されます。'), '',
-      L('## Network', '## ネットワーク'), '', L('| Source | |', '| ソース | |'), '|---|---|',
-      `| ${L('MP4 from a server with byte ranges', 'バイト範囲に対応したサーバーの MP4')} | ${L('Plays, seeks and gives frames', '再生、移動、フレームの取得ができる')} |`, `| ${L('Server without byte ranges', 'バイト範囲に対応しないサーバー')} | ${L('Error 13', 'エラー 13')} |`,
-      `| ${L('HLS, on demand', 'HLS (オンデマンド)')} | ${L('Plays and seeks', '再生と移動ができる')} |`, `| ${L('HLS, live', 'HLS (ライブ)')} | ${L('Plays, and gives the current frame. No seek, step or loop', '再生と現在のフレームの取得ができる。移動、コマ送り、ループは不可')} |`, '',
-      L('Tested with HTTP on the same computer. HTTPS was not tested.', '同じコンピューター上の HTTP でテストしました。HTTPS は未確認です。'), '', '## Windows', '',
-      L('Not measured yet. Media Foundation documents H.264, AAC, MP3, WAV and WMV, and HEVC, AV1 and VP9 with extensions from the Microsoft Store. It has no chapters and no subtitles.', 'まだ測定していません。Media Foundation の資料では、H.264、AAC、MP3、WAV、WMV に加え、Microsoft Store の拡張機能で HEVC、AV1、VP9 に対応します。チャプターと字幕はありません。'), '',
-      L(`[All measurements](${GITHUB}/blob/main/docs/FORMAT-MATRIX.md) are in the repository.`, `[すべての測定結果](${GITHUB}/blob/main/docs/FORMAT-MATRIX.md) (英語) はリポジトリにあります。`));
+      '## Windows', '', L('A virtual machine with Windows 11 ARM64 that runs the x64 plug-in in emulation.', 'x64 版をエミュレーションで実行する、Windows 11 ARM64 の仮想マシン。'), '', ...grid('win'), '',
+      L('- HEVC, AV1 and VP9 need extensions from the Microsoft Store. They were all present in this test.\n- WebM opens only if a decoder accepts its profile. The test file, VP9 profile 1, was refused with error 5.\n- HDR video plays, but a still of it gives error 11.\n- There are no chapters and no subtitles. Rotated video is turned; a mirrored clip is shown as stored.\n- The format is recognized from the content, whatever the extension says. A damaged file gives error 4.',
+        '- HEVC、AV1、VP9 には Microsoft Store の拡張機能が必要です。このテストではすべて入っていました。\n- WebM は、デコーダーがプロファイルに対応している場合だけ開けます。テストに使った VP9 プロファイル 1 のファイルはエラー 5 になりました。\n- HDR 動画は再生できますが、静止画はエラー 11 になります。\n- チャプターと字幕はありません。回転した動画は正しい向きになりますが、反転指定のある動画は元の向きで表示されます。\n- 形式は拡張子に関係なく内容で判別します。破損したファイルはエラー 4 になります。'), '',
+      L('## Network', '## ネットワーク'), '', L('| Source | macOS | Windows |', '| ソース | macOS | Windows |'), '|---|---|---|',
+      `| ${L('MP4 from a server with byte ranges', 'バイト範囲に対応したサーバーの MP4')} | ${L('Plays, seeks and gives frames', '再生、移動、フレームの取得ができる')} | ${L('Plays, seeks and gives frames', '再生、移動、フレームの取得ができる')} |`,
+      `| ${L('Server without byte ranges', 'バイト範囲に対応しないサーバー')} | ${L('Error 13', 'エラー 13')} | ${L('Opens', '開ける')} |`,
+      `| ${L('HLS, on demand', 'HLS (オンデマンド)')} | ${L('Plays and seeks', '再生と移動ができる')} | ${L('Error 4', 'エラー 4')} |`,
+      `| ${L('HLS, live', 'HLS (ライブ)')} | ${L('Plays, and gives the current frame. No seek, step or loop', '再生と現在のフレームの取得ができる。移動、コマ送り、ループは不可')} | ${L('Error 4', 'エラー 4')} |`, '',
+      L('Tested with HTTP on the same computer. HTTPS was not tested.', '同じコンピューター上の HTTP でテストしました。HTTPS は未確認です。'), '',
+      L(`[All measurements](${GITHUB}/blob/main/docs/FORMAT-MATRIX.md) are in the repository.`, `[すべての測定結果](${GITHUB}/blob/main/docs/FORMAT-MATRIX.md) (英語) はリポジトリにあります。`)];
     out(lang, 'reference/formats.md', L('Formats', 'フォーマット'), L('What the plug-in opens and plays.', 'プラグインで開ける形式と再生できる形式。'), b.join('\n')); pages++;
   }
 
@@ -197,7 +208,7 @@ for (const lang of LANGS) {
     body = body.replace(/\]\(FORMAT-MATRIX\.md\)/g, '](../../reference/formats/)').replace(/\]\(([A-Za-z0-9-]+\.md)\)/g, `](${GITHUB}/blob/main/docs/$1)`).replace(' (英語) を参照', 'を参照')
       .replace(/\]\(shot:([a-z-]+)\)/g, `](${lang === 'en' ? '' : '../'}../../../../assets/shots/${lang}-$1.webp)`);
     checkNames(body, `guide ${lang}/${g.slug}`);
-    const desc = body.replace(/[`*]|\[|\]\([^)]*\)/g, '').split('\n').find((l) => l && !/^[!|#:]/.test(l)) ?? g[lang];
+    const desc = body.replace(/^```[\s\S]*?^```$/gm, '').replace(/[`*]|\[|\]\([^)]*\)/g, '').split('\n').find((l) => l && !/^[!|#:]/.test(l) && !/[::]$/.test(l)) ?? g[lang];
     out(lang, `guide/${g.slug}.md`, title, desc.slice(0, 150), link(body, 2)); pages++;
   });
 }
