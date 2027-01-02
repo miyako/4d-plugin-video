@@ -97,7 +97,7 @@
       "Not supported"
     ]
   ],
-  "p7n": "One computer each: an M3 with macOS 15.7.3, and a Windows 11 ARM64 virtual machine running the x64 plug-in in emulation. AV1 needs a Mac that can decode it. On Windows, HEVC, AV1 and VP9 need extensions from the Microsoft Store.",
+  "p7n": "One computer each: an M3 with macOS 15.7.3, and a Windows 11 ARM64 virtual machine running the x64 plug-in in emulation. AV1 needs a Mac that can decode it. On Windows, HEVC, AV1 and VP9 need extensions from the Microsoft Store. On GitHub's Windows machine, files with sound only did not become ready.",
   "p7h2": "Good to know",
   "p7l": [
     "The video covers 4D objects that overlap the area. Put controls beside it.",

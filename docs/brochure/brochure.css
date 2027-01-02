@@ -51,3 +51,4 @@ a { color: inherit; } .ink a { color: #ffb347; }
 th { text-align: left; font-size: 8.5pt; color: #596071; padding: 0 3mm 1.5mm 0; border-bottom: 0.3mm solid #cbd0da; }
 td, :lang(ja) td { font-size: 9pt; padding-block: 1.7mm; } .plain li { padding-block: 1.6mm; font-size: 9.5pt; }
 :lang(ja) .banner.low { height: 70mm; margin-bottom: 7mm; }
+.last { padding-top: 16mm; } .last .status { font-size: 9.3pt; line-height: 1.5; } .last .status li { padding-block: 2.4mm; } .last .untested { font-size: 8.5pt; } .last .untested li { padding-block: 0.5mm; }
