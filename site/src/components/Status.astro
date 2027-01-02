@@ -1,0 +1,14 @@
+---
+// What is tested and released, from status.json.
+import data from '../generated/site.json';
+interface Props { lang?: 'en' | 'ja'; untested?: boolean }
+const { lang = 'en', untested = false } = Astro.props;
+const s = data.status;
+const words = { tested: { en: 'Tested', ja: 'テスト済み' }, progress: { en: 'In progress', ja: '作業中' }, none: { en: 'Not yet', ja: '未提供' } } as Record<string, Record<string, string>>;
+---
+<ul class="status not-content">
+  {s.items.map((i) => (
+    <li><span class={`state ${i.state}`}>{words[i.state][lang]}</span><div><strong>{i.name[lang]}</strong><p>{i.text[lang]}</p></div></li>
+  ))}
+</ul>
+{untested && <ul>{s.untested[lang].map((u) => <li>{u}</li>)}</ul>}

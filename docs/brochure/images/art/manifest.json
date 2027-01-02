@@ -1,0 +1,41 @@
+{
+  "note": "AI-generated illustrations, used as backgrounds only. Never present one as a picture of the product; product pictures are the captures in site/src/assets/shots.",
+  "service": "OpenRouter",
+  "cost_usd_each": 0.06,
+  "cost_usd_total": 0.24,
+  "processing": "scaled down and saved as JPEG",
+  "images": [
+    {
+      "file": "site/src/assets/hero.jpg",
+      "model": "black-forest-labs/flux-3-1-image",
+      "quality": "high",
+      "resolution": "2K",
+      "aspect_ratio": "16:9",
+      "prompt": "Cinematic abstract 3D illustration, wide website hero background. From the right edge, a projector-like beam of warm light enters and passes through a receding row of thin translucent glass panes, evenly spaced like frames of a film frozen in time; each pane holds a slightly later moment of the same soft amber-to-coral glow, and the light scatters to cool cyan where it leaves the glass. Fine dust motes in the beam. The left half is calm, almost plain near-black ink blue, empty space for a title. Materials: clear glass with thin bright edges, volumetric light. Palette strictly limited to near-black ink (#10131A), warm amber (#FFB347), coral red (#FF5A36) and a little cool cyan (#4CC9F0). Premium, minimal, photographic depth of field. Absolutely no text, no letters, no numbers, no symbols, no logos, no user interface, no screens, no play buttons, no sprocket holes, no people."
+    },
+    {
+      "file": "docs/brochure/images/art/cover.jpg",
+      "model": "black-forest-labs/flux-3-1-image",
+      "quality": "high",
+      "resolution": "2K",
+      "aspect_ratio": "5:7",
+      "prompt": "Cinematic abstract 3D illustration for a printed brochure cover, portrait. In the lower half, a beam of warm light from the lower right passes diagonally through a receding row of thin translucent glass panes, evenly spaced like frames of a film frozen in time; each pane holds a slightly later moment of the same soft amber-to-coral glow, and the light turns cool cyan at the glass edges. Fine dust motes in the beam. The upper half is calm, almost plain near-black ink blue, empty space for a title. Materials: clear glass with thin bright edges, volumetric light. Palette strictly limited to near-black ink (#10131A), warm amber (#FFB347), coral red (#FF5A36) and a little cool cyan (#4CC9F0). Premium, minimal, photographic depth of field. Absolutely no text, no letters, no numbers, no symbols, no logos, no user interface, no screens, no play buttons, no sprocket holes, no people."
+    },
+    {
+      "file": "docs/brochure/images/art/frame.jpg",
+      "model": "black-forest-labs/flux-3-1-image",
+      "quality": "high",
+      "resolution": "2K",
+      "aspect_ratio": "21:9",
+      "prompt": "Cinematic abstract 3D illustration, very wide banner, about picking one exact moment. On the right two thirds, a long gently curved row of identical thin translucent glass panes stands edge to edge like the frames of a film, all dim and cool, with faint cyan edges; exactly one pane is lifted slightly out of the row and glows warm amber and coral. The left third is calm, almost plain near-black ink blue, empty space for a title. Materials: clear glass with thin bright edges, soft volumetric light. Palette strictly limited to near-black ink (#10131A), warm amber (#FFB347), coral red (#FF5A36) and a little cool cyan (#4CC9F0). Premium, minimal, photographic depth of field. Absolutely no text, no letters, no numbers, no symbols, no logos, no user interface, no screens, no play buttons, no sprocket holes, no people."
+    },
+    {
+      "file": "docs/brochure/images/art/system.jpg",
+      "model": "black-forest-labs/flux-3-1-image",
+      "quality": "high",
+      "resolution": "2K",
+      "aspect_ratio": "21:9",
+      "prompt": "Cinematic abstract 3D illustration, very wide banner, about sound and light carried by what is already there. From the center to the right edge, several parallel ribbons of light travel together in smooth waves through a block of clear glass: some ribbons warm amber and coral like picture, one thin ribbon cool cyan rippling like sound. They enter the glass scattered and leave it perfectly aligned. The left third is calm, almost plain near-black ink blue, empty space for a title. Materials: clear glass with thin bright edges, volumetric light. Palette strictly limited to near-black ink (#10131A), warm amber (#FFB347), coral red (#FF5A36) and a little cool cyan (#4CC9F0). Premium, minimal, photographic depth of field. Absolutely no text, no letters, no numbers, no symbols, no logos, no user interface, no screens, no play buttons, no sprocket holes, no people."
+    }
+  ]
+}

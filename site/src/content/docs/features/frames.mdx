@@ -1,0 +1,41 @@
+---
+title: Frames and tags
+description: Exact stills, posters, artwork, tags, tracks and chapters, with or without a form.
+---
+
+import Shot from '../../../components/Shot.astro';
+
+<Shot name="library" lang="en" alt="A list of media files with a frame, title, length, size and codecs" caption="A list box filled by offscreen sessions in 4D 21 R5." />
+
+## The frame you asked for
+
+`VID Get picture` returns the frame that is on screen at a given time, as a 4D picture. In tests with numbered frames, every one came back right, also with variable frame rates and after long distances between key frames. Phone video recorded sideways comes out upright. On Windows, HDR video plays but gives no stills.
+
+Ask for the full size or for a box to fit into. The player does not stop or jump.
+
+## Without a form
+
+```4d
+$a:=VID New offscreen area
+$error:=VID SET SOURCE($a; $path)
+If ($error=0)
+	$tags:=VID Get tags($a)
+	$poster:=VID Get picture($a; 1.5; 320; 180)
+End if 
+$error:=VID DELETE OFFSCREEN AREA($a)
+```
+
+An offscreen session opens a file without a window and without sound. It runs in preemptive workers, so a long import does not hold up the interface.
+
+## What the file says about itself
+
+- **Tags**: title, artist, album, date and more under the same names for MP4, MP3 and FLAC, plus every original tag
+- **Artwork**: the embedded cover
+- **Media information**: size, rotation, length, frame rate and codecs
+- **Tracks and chapters**: languages, and chapters with their times (chapters on macOS only)
+
+## Save a still
+
+`VID CAPTURE TO FILE` writes a full-size PNG or JPEG. It never replaces an existing file.
+
+Next: [read a file without a form](../../docs/guide/offscreen/)

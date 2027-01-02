@@ -1,0 +1,24 @@
+---
+title: Documentation
+description: Guide, commands and reference of the Video plug-in.
+---
+
+import { href } from '../../../components/url';
+import data from '../../../generated/site.json';
+
+{data.status.short.en} <a href={href('status/', 'en')}>Status</a>
+
+## Guide
+
+<ul>{data.guide.map((g) => <li><a href={href(`docs/guide/${g.slug}/`, 'en')}>{g.en}</a></li>)}</ul>
+
+## Commands
+
+<ul><li><a href={href('docs/commands/', 'en')}>All commands on one page</a></li>{data.themes.map((t) => <li><a href={href(`docs/commands/${t.slug}/`, 'en')}>{t.en}</a></li>)}</ul>
+
+## Reference
+
+- [Constants](./reference/constants/)
+- [Error codes](./reference/errors/)
+- [Result objects](./reference/objects/)
+- [Formats](./reference/formats/)

@@ -1,0 +1,32 @@
+---
+title: Playback
+description: Transport, speed, ranges, full screen and several areas.
+---
+
+import Shot from '../../../components/Shot.astro';
+
+<Shot name="player" dark="player-dark" lang="en" alt="The sample player with video, slider, buttons, tags and chapters" caption="Samples/VideoSample in 4D 21 R5: a complete player made of one area and ordinary 4D objects." />
+
+## Move through the media
+
+Play, pause, stop, and go to any time. Seeks are exact unless you allow a tolerance, which makes them fast enough to follow a slider. Step one frame at a time, in both directions.
+
+## Speed and repetition
+
+Play at 0.25 to 4 times the normal speed, if the media allows it. Mark a range and loop it. The loop is not seamless: each pass begins after a pause of 0.1 to 0.2 s.
+
+## Sound
+
+Every area has its own volume and mute, apart from the volume of the computer. Choose between the audio tracks of a file, for example by language.
+
+## Picture
+
+<Shot name="modes" lang="en" alt="The same frame in four areas: fit, fill, stretch and actual size" caption="One frame of 1920 × 1080 in four narrow areas." />
+
+Full screen shows the same player on the whole display, without a restart. Escape always leaves it.
+
+## Network
+
+Besides files, an area opens HTTP addresses, and on macOS also HLS streams. The form stays usable while the media loads, and events tell you when it waits for data. HTTPS uses the same system functions but [was not tested](../../status/).
+
+Next: [play a file in a form](../../docs/guide/form/)
