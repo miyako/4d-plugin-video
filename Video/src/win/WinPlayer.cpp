@@ -26,6 +26,25 @@ public:
     STDMETHODIMP EventNotify(DWORD event, DWORD_PTR p1, DWORD p2) override { forward(event, p1, p2); return S_OK; }
 };
 
+// The clock of an audio file on a computer that cannot play sound, which the engine refuses to open. It runs silently instead.
+class SilentClock {
+public:
+    void start(double rate) { std::lock_guard<std::mutex> l(m_); at_ = read(); from_ = SteadyClock::now(); rate_ = rate; }
+    void stop() { start(0); }
+    void set(double t) { std::lock_guard<std::mutex> l(m_); at_ = t; from_ = SteadyClock::now(); }
+    void reset(double end) { std::lock_guard<std::mutex> l(m_); at_ = rate_ = 0; end_ = end; }
+    double time() { std::lock_guard<std::mutex> l(m_); return read(); }
+
+private:
+    std::mutex m_;
+    SteadyClock::time_point from_{};
+    double at_ = 0, rate_ = 0, end_ = -1;  // end_ < 0: unknown
+    double read() {
+        double t = std::max(0.0, at_ + rate_ * std::chrono::duration<double>(SteadyClock::now() - from_).count());
+        return end_ >= 0 ? std::min(t, end_) : t;
+    }
+};
+
 struct PlayerQueue {  // outlives the player object while a callback can still arrive
     std::mutex m;
     std::deque<std::function<void(WinPlayer&)>> work;
@@ -56,11 +75,18 @@ public:
     // --- IPlayer, any thread ---
     void open(uint64_t gen, std::shared_ptr<IReader> r) override {
         auto reader = std::static_pointer_cast<WinReader>(r);
-        queue_->post([gen, reader](WinPlayer& p) { p.reader_ = reader; p.origin_ = reader->origin; p.gen_ = gen; p.opened_ = p.wanted_ = p.restored_ = false; p.boundEnd_ = -1; p.track_ = 0; p.start(); });
+        queue_->post([gen, reader](WinPlayer& p) { p.reader_ = reader; p.origin_ = reader->origin; p.gen_ = gen; p.seekOp_ = 0; p.opened_ = p.wanted_ = p.restored_ = false; p.boundEnd_ = -1; p.track_ = 0; p.noSound_ = !hasSoundDevice(); p.start(); });
     }
     void close() override { stopOpening(); queue_->post([](WinPlayer& p) { ++p.gen_; p.reader_.reset(); p.stopEngine(); p.clearPicture(); }); }
     void play(double rate) override {
         whenSettled([rate](WinPlayer& p) {
+            if (p.silent_) {
+                p.wanted_ = true;
+                p.rate_ = rate;
+                p.clock_.start(rate);
+                p.tell([&](IPlayerSink& s) { s.onAdvancing(p.gen_); });
+                return;
+            }
             if (!p.engine_) return;
             p.wanted_ = true;
             p.unpark();
@@ -71,9 +97,10 @@ public:
             if (FAILED(hr)) p.fail(fromHResult(hr, "playback"));
         });
     }
-    void pause() override { whenSettled([](WinPlayer& p) { p.wanted_ = false; if (p.engine_) p.engine_->Pause(); }); }
+    void pause() override { whenSettled([](WinPlayer& p) { p.wanted_ = false; if (p.silent_) p.clock_.stop(); if (p.engine_) p.engine_->Pause(); }); }
     void seek(uint64_t op, double t, double tolerance) override {
         whenSettled([=](WinPlayer& p) {
+            if (p.silent_) { p.clock_.set(t); p.tell([&](IPlayerSink& s) { s.onSeeked(p.gen_, op, true, t); }); return; }
             if (!p.engine_) return;
             p.seekOp_ = op;
             p.seeking_ = true;
@@ -88,6 +115,8 @@ public:
     void selectTrack(uint64_t op, TrackType type, int32_t id) override {
         whenSettled([=](WinPlayer& p) {
             uint64_t g = p.gen_;
+            // Without a playback device there is nothing to switch; a later restart or device takes the chosen track.
+            if (type == TrackType::Audio && p.noSound_ && p.opened_ && p.reader_->audioStreams.count(id)) { p.track_ = id; p.tell([&](IPlayerSink& s) { s.onTrack(g, op, true); }); return; }
             ComPtr<IMFMediaSource> source;
             // The present stream goes on until the new source is open; a failure changes nothing.
             if (type != TrackType::Audio || !p.engine_ || !p.opened_ || p.openTrack(id, source)) { p.tell([&](IPlayerSink& s) { s.onTrack(g, op, false); }); return; }
@@ -98,6 +127,7 @@ public:
     }
     double time() override {
         if (restoring_) return heldTime_;
+        if (silent_) return clock_.time();
         ComPtr<IMFMediaEngineEx> e = shared();
         if (double parked = parked_; e && parked >= 0) return parked;
         return e ? std::max(0.0, e->GetCurrentTime() - origin_) : -1;
@@ -115,6 +145,7 @@ public:
         return -1;
     }
     void describe(Media& m) override {  // from onOpened, on the player's own thread
+        if (silent_) { m.canFast = m.canSlow = true; return; }
         if (!engine_) return;
         m.canReverse = engine_->IsPlaybackRateSupported(-1);
         m.canFastReverse = engine_->IsPlaybackRateSupported(-2);
@@ -129,7 +160,7 @@ public:
         ComPtr<IMFMediaTimeRange> r;
         i.seekable = !i.live && SUCCEEDED(engine_->GetSeekable(&r)) && r->GetLength() > 0;
         i.hasVideo = engine_->HasVideo();
-        i.hasAudio = engine_->HasAudio();
+        if (!noSound_) i.hasAudio = engine_->HasAudio();  // else the reader's answer counts
         DWORD w = 0, h = 0;
         if (!i.width && i.hasVideo && SUCCEEDED(engine_->GetNativeVideoSize(&w, &h))) { i.width = i.encodedWidth = int32_t(w); i.height = i.encodedHeight = int32_t(h); }
     }
@@ -178,6 +209,9 @@ private:
     // A lost device and a new audio track both replace the engine: same source, position and intent. Until that is done the clock
     // is held and transport calls wait.
     std::atomic<bool> restoring_{false};
+    bool noSound_ = false;            // no playback device when the source was opened: the engine gets it without sound
+    std::atomic<bool> silent_{false};  // and it has no video either: no engine, clock_ counts
+    SilentClock clock_;
     std::atomic<double> heldTime_{0};
     // The engine refuses to seek past its duration, which ignores the origin: the last pictures are then reached by single steps, and
     // this is the published position until the next transport call. An exact seek sets it as well. Negative: the engine's clock counts.
@@ -212,11 +246,12 @@ private:
         restoring_ = false;
         expectFrames();
         if (uint64_t op = std::exchange(trackOp_, 0)) tell([&](IPlayerSink& s) { s.onTrack(gen_, op, true); });
+        if (uint64_t op = std::exchange(seekOp_, 0)) tell([&](IPlayerSink& s) { s.onSeeked(gen_, op, true, now()); });  // the restart was made at its target
         for (auto& f : std::exchange(later_, {})) whenSettled(std::move(f));  // again through the queue: one of them can reload again
         // Last, so that a pause or a seek that waited comes before any sound.
         if (wanted_) whenSettled([](WinPlayer& p) { if (p.wanted_ && p.engine_) { p.unpark(); p.engine_->SetDefaultPlaybackRate(p.rate_); p.engine_->SetPlaybackRate(p.rate_); p.engine_->Play(); } });
     }
-    double now() { return engine_ && parked_ >= 0 ? double(parked_) : engine_ ? std::max(0.0, engine_->GetCurrentTime() - origin_) : -1; }
+    double now() { return silent_ ? clock_.time() : engine_ && parked_ >= 0 ? double(parked_) : engine_ ? std::max(0.0, engine_->GetCurrentTime() - origin_) : -1; }
     void fail(ErrorInfo e) { uint64_t g = gen_; tell([&](IPlayerSink& s) { s.onFailed(g, std::move(e)); }); }
     void applyVolume() { if (engine_) { engine_->SetVolume(volume_); engine_->SetMuted(muted_); } }
     void expectFrames() { framesUntil_ = SteadyClock::now() + std::chrono::seconds(1); }
@@ -229,7 +264,8 @@ private:
         auto queue = queue_;
         for (;;) {
             // Nothing to present: sleep until the next call or event. Otherwise look for a frame about twice per refresh.
-            bool active = engine_ && (opened_ || loaded_) && (wanted_ || loaded_ || SteadyClock::now() < framesUntil_);
+            // The engine completes a seek only while it is asked for frames, however long that takes.
+            bool active = silent_ ? wanted_ : engine_ && (opened_ || loaded_) && (wanted_ || loaded_ || seeking_ || restoring_ || SteadyClock::now() < framesUntil_);
             if (active) {
                 LARGE_INTEGER due;
                 due.QuadPart = view_.shown ? -60000 : -100000;  // 6 ms; 10 ms when only the range end matters
@@ -269,7 +305,17 @@ private:
     static inline thread_local bool destroyedHere = false;
 
     void tick() {
+        if (silent_) {
+            double end = boundEnd_ >= 0 ? boundEnd_ : reader_ ? reader_->length : -1;
+            if (!wanted_ || !(rate_ < 0 ? now() <= 0 : end >= 0 && now() >= end)) return;
+            wanted_ = false;
+            clock_.stop();
+            uint64_t g = gen_;
+            tell([&](IPlayerSink& s) { s.onEnded(g); });
+            return;
+        }
         if (!engine_) return;
+        if (gFaults & kFaultSlowRestore && loaded_ && restoring_ && SteadyClock::now() < loadedUntil_ + std::chrono::seconds(1)) return;
         if (loaded_ && SteadyClock::now() > loadedUntil_) { checkPicture_ = true; checkAt_ = SteadyClock::now(); begin(); return; }  // not announced: see nudge
         LONGLONG pts = 0;
         HRESULT hr = engine_->HasVideo() ? engine_->OnVideoStreamTick(&pts) : S_FALSE;
@@ -295,6 +341,12 @@ private:
     void start(ComPtr<IMFMediaSource> source = nullptr) {
         stopEngine();
         if (!source) clearPicture();  // a new track keeps the frame on screen meanwhile
+        // Without a playback device the engine waits two seconds for one at every start, and refuses files that only have sound.
+        if (reader_ && noSound_ && !reader_->audioStreams.empty()) {
+            if (reader_->videoStream == kNoStream) { startSilent(); return; }
+            if (!source) if (ErrorInfo e = openSource(source)) { fail(std::move(e)); return; }
+            source = withOneAudio(std::move(source), kNoStream);
+        }
         source_ = std::move(source);
         if (!reader_) return;
         HRESULT hr = makeDevice();
@@ -340,20 +392,29 @@ private:
         if (e) { e->Pause(); e->Shutdown(); }
         if (source_) source_->Shutdown();
         source_.Reset();
-        seeking_ = restoring_ = loaded_ = checkPicture_ = false;
+        seeking_ = restoring_ = loaded_ = checkPicture_ = silent_ = false;
         parked_ = -1;
         trackOp_ = 0;
         later_.clear();
+    }
+    void startSilent() {
+        clock_.reset(reader_->length);
+        silent_ = opened_ = true;
+        uint64_t g = gen_;
+        tell([&](IPlayerSink& s) { s.onOpened(g); });
     }
     ErrorInfo openTrack(int32_t id, ComPtr<IMFMediaSource>& out) {
         auto stream = reader_->audioStreams.find(id);
         if (stream == reader_->audioStreams.end()) return {kInvalidParameter, "track"};
         ComPtr<IMFMediaSource> whole;
-        Cancel cancel;
-        { std::lock_guard<std::mutex> l(queue_->m); if (queue_->stop) return {kCancelled, "track"}; cancel = opening_ = std::make_shared<CancelToken>(); }
-        ErrorInfo e = openMediaSource(reader_->source, cancel, whole);
+        ErrorInfo e = openSource(whole);
         if (!e) out = withOneAudio(whole, stream->second);
         return e;
+    }
+    ErrorInfo openSource(ComPtr<IMFMediaSource>& out) {  // waits for it
+        Cancel cancel;
+        { std::lock_guard<std::mutex> l(queue_->m); if (queue_->stop) return {kCancelled, "track"}; cancel = opening_ = std::make_shared<CancelToken>(); }
+        return openMediaSource(reader_->source, cancel, out);
     }
     void stopOpening() {  // any thread
         Cancel c;
@@ -451,13 +512,41 @@ private:
             case MF_MEDIA_ENGINE_EVENT_ERROR: {
                 auto hr = HRESULT(p2);
                 if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) { recover(hr); break; }
+                // The playback device went away since the source was opened. Go on without sound.
+                if (!noSound_ && reader_ && !reader_->audioStreams.empty() && !hasSoundDevice()) { goSilent(); break; }
                 int32_t code = p1 == MF_MEDIA_ENGINE_ERR_NETWORK ? kIO : p1 == MF_MEDIA_ENGINE_ERR_DECODE ? kBackend : p1 == MF_MEDIA_ENGINE_ERR_SRC_NOT_SUPPORTED ? kUnsupportedContainer
                              : p1 == MF_MEDIA_ENGINE_ERR_ENCRYPTED ? kUnsupported : kBackend;
+                if (restoring_) { parked_ = double(heldTime_); restoring_ = false; }  // nothing more will come: stop asking for frames
+                seeking_ = loaded_ = false;
+                later_.clear();
                 fail(fromHResult(hr, opened_ ? "playback" : "open", code));
                 break;
             }
             default: break;
         }
+    }
+
+    void goSilent() {
+        noSound_ = true;
+        if (!opened_) { start(); return; }
+        double at = restoring_ ? double(heldTime_) : now();
+        if (reader_->videoStream != kNoStream) {
+            uint64_t op = trackOp_;
+            reload(nullptr);
+            heldTime_ = at;
+            trackOp_ = op;
+            return;
+        }
+        bool wanted = wanted_;
+        uint64_t seek = std::exchange(seekOp_, 0), track = trackOp_;
+        auto later = std::exchange(later_, {});
+        start();  // tells onOpened again, which the session ignores
+        clock_.set(at);
+        wanted_ = wanted;
+        if (wanted) clock_.start(rate_);
+        if (seek) tell([&](IPlayerSink& s) { s.onSeeked(gen_, seek, true, at); });
+        if (track) tell([&](IPlayerSink& s) { s.onTrack(gen_, track, true); });
+        for (auto& f : later) whenSettled(std::move(f));
     }
 
     // --- Device ---
@@ -500,10 +589,11 @@ private:
     }
     // One attempt per source: a new device, the same source, position, track and intent.
     void recover(HRESULT why) {
+        if (silent_) { releaseDevice(); return; }  // only the background is drawn
         if (restored_ || !reader_ || !opened_) { fail(fromHResult(why, "playback")); return; }
         restored_ = true;
         ComPtr<IMFMediaSource> source;
-        if (track_) if (ErrorInfo e = openTrack(track_, source)) { fail(std::move(e)); return; }
+        if (track_ && !noSound_) if (ErrorInfo e = openTrack(track_, source)) { fail(std::move(e)); return; }
         uint64_t op = trackOp_;  // the device can go while a track is being changed
         double held = heldTime_;
         bool again = restoring_;

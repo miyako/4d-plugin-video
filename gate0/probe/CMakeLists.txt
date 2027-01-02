@@ -12,6 +12,8 @@ if(WIN32)  # only the window capture, straight into the product's test project
   target_link_libraries(VideoProbe PRIVATE user32 gdi32 ole32 windowscodecs)
   set_target_properties(VideoProbe PROPERTIES SUFFIX ".4DX" LINK_FLAGS "/DEF:\"${API}/4DPluginAPI.def\"" MSVC_RUNTIME_LIBRARY MultiThreaded
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${OUT}" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${OUT}")
+  add_custom_command(TARGET VideoProbe POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${OUT}/../Resources"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${OUT}/../Resources")
   return()
 endif()
 enable_language(OBJCXX)
